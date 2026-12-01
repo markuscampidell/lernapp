@@ -29,6 +29,7 @@ import { reorderPages } from './pages/paginate';
 import { CONTENT_H, PAGE_W, typesText } from './pages/geometry';
 import { glossLabel, MAX_GLOSS } from './gloss';
 import { extendSelectionNear, isBlankPageTarget, placeCaretNear } from './caret';
+import { afterEnter, beforeEnter, pasteIntoList } from './editing';
 
 /** Lage eines Spalten-Blocks, seiner Spalten und Zeilen (für die Knöpfe oben und links). */
 interface ColBox {
@@ -339,6 +340,9 @@ export function DocEditor({
     if (!root) return;
     const onBeforeInput = (e: InputEvent) => {
       const t = e.inputType;
+      // Enter: unsichtbare Hilfszeichen (hinter Formeln/Erklärungen) vorher wegräumen – sonst entstehen
+      // endlos neue Punkte oder die Zeile bricht an der falschen Stelle um.
+      if (t === 'insertParagraph' && document.getSelection()?.isCollapsed) beforeEnter(root);
       if (!(t.startsWith('delete') || t === 'insertText' || t === 'insertParagraph' || t === 'insertLineBreak' || t === 'insertReplacementText')) return;
       if (!deleteAcrossCells(root)) return;
       e.preventDefault();
@@ -993,9 +997,7 @@ export function DocEditor({
     }
     if (embed === 'html') {
       e.preventDefault();
-      cmd('insertHTML', sanitizeHtml(e.clipboardData.getData('text/html')));
-      if (editor.current) renderEmbedsIn(editor.current, { editable: true });
-      refreshChecks();
+      insertPastedHtml(sanitizeHtml(e.clipboardData.getData('text/html')));
       return;
     }
     const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith('image/'));
@@ -1007,10 +1009,20 @@ export function DocEditor({
     const html = e.clipboardData.getData('text/html');
     if (html) {
       e.preventDefault();
-      cmd('insertHTML', sanitizeHtml(html));
-      if (editor.current) renderEmbedsIn(editor.current, { editable: true });
-      refreshChecks();
+      insertPastedHtml(sanitizeHtml(html));
     }
+  };
+  /** Eingefügtes (bereinigtes) HTML: ganze Punkte/Absätze in einem Punkt werden eigene Punkte daneben. */
+  const insertPastedHtml = (clean: string) => {
+    const root = editor.current;
+    root?.focus();
+    if (root && pasteIntoList(root, clean)) {
+      normalize();
+      setDirty(true);
+      measureCols();
+    } else cmd('insertHTML', clean);
+    if (root) renderEmbedsIn(root, { editable: true });
+    refreshChecks();
   };
 
   // ---------- Formeln ----------
@@ -1200,7 +1212,9 @@ export function DocEditor({
     // Umschalt+Enter wie Enter: immer eine neue Zeile (Absatz) – Abstand gibt es mit zweimal Enter.
     if (e.key === 'Enter' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !image && !embedEl) {
       e.preventDefault();
+      if (editor.current) beforeEnter(editor.current);
       cmd('insertParagraph');
+      if (editor.current) afterEnter(editor.current);
       return;
     }
     // ⌫/Entf am Rand einer Spalte bzw. direkt unter/über Spalten: nichts zusammenlegen.
@@ -1703,6 +1717,7 @@ export function DocEditor({
               measureCols();
               if (editor.current?.querySelector('ul.checklist')) refreshChecks();
               const ev = e.nativeEvent as InputEvent;
+              if (ev.inputType === 'insertParagraph' && editor.current) afterEnter(editor.current);
               if (ev.inputType === 'insertText' && ev.data?.endsWith('$')) autoFormula();
             }}
             onClick={onEditorClick}

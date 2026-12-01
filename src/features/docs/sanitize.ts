@@ -147,7 +147,10 @@ function clean(node: Node, out: Node, doc: Document, inCol = false) {
     }
     // Skripte, Styles, Formulare usw. samt Inhalt verwerfen.
     if (['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'svg', 'math', 'template', 'head', 'meta', 'link', 'title'].includes(tag)) return;
-    const mapped = BLOCK[tag] ?? INLINE[tag];
+    // Fett/Kursiv/… um ganze Absätze oder Listen (z. B. Google Docs packt alles in ein <b>): Hülle weglassen,
+    // sonst steckt die Liste in einer Zeile fest.
+    const wraps = INLINE[tag] !== undefined && !!el.querySelector('p, div, ul, ol, li, h1, h2, h3, h4, h5, h6, blockquote, pre, table');
+    const mapped = wraps ? '' : BLOCK[tag] ?? INLINE[tag];
     const target = mapped ? doc.createElement(mapped) : doc.createDocumentFragment();
     // Ausrichtung (zentriert/rechts) bei Absätzen, Überschriften und Listenpunkten behalten.
     if (target instanceof HTMLElement && ALIGNABLE.has(mapped)) {
@@ -289,6 +292,10 @@ export function sanitizeHtml(html: string): string {
   const doc = document.implementation.createHTMLDocument('');
   const root = doc.createElement('div');
   clean(parsed.body, root, doc);
+  // <div> wird zu <p> – lag darin eine Liste, steckt sie jetzt in einem Absatz: nochmal auflösen.
+  normalizeBlocks(root);
+  // Ganz leere Absätze (ohne Zeilenumbruch) sind unsichtbar und lassen sich nicht anklicken oder löschen.
+  root.querySelectorAll('p').forEach((p) => !p.childNodes.length && p.remove());
   return root.innerHTML;
 }
 

@@ -129,6 +129,39 @@ interface Selection {
 }
 
 /** Text-Dokument als A4-Seiten: Text fließt über die Seiten, Handschrift liegt darüber, Zoomen und frei scrollen. */
+/** Lage des Cursors auf dem Bildschirm, wenn er im Textfluss steht und der Text den Fokus hat. */
+function caretRect(flow: HTMLElement): DOMRect | null {
+  const sel = document.getSelection();
+  if (!sel || !sel.rangeCount || !sel.isCollapsed || !flow.contains(sel.anchorNode) || !flow.contains(document.activeElement)) return null;
+  const r = sel.getRangeAt(0);
+  const rect = r.getClientRects()[0];
+  if (rect && (rect.height || rect.width)) return rect;
+  const n = sel.anchorNode;
+  const el = n instanceof Element ? (n.childNodes[sel.anchorOffset] instanceof Element ? (n.childNodes[sel.anchorOffset] as Element) : n) : n?.parentElement;
+  return el ? el.getBoundingClientRect() : null;
+}
+function viewOf(sc: HTMLElement) {
+  if (sc === document.scrollingElement) return { top: 0, bottom: window.innerHeight };
+  const r = sc.getBoundingClientRect();
+  return { top: r.top, bottom: r.top + sc.clientHeight };
+}
+/** Ist der Cursor gerade im sichtbaren Bereich? */
+function caretSeen(flow: HTMLElement, sc: HTMLElement): boolean {
+  const c = caretRect(flow);
+  if (!c) return false;
+  const v = viewOf(sc);
+  return c.bottom > v.top && c.top < v.bottom;
+}
+/** Cursor (knapp) sichtbar machen, ohne sonst etwas zu verschieben. */
+function revealCaret(flow: HTMLElement, sc: HTMLElement) {
+  const c = caretRect(flow);
+  if (!c) return;
+  const v = viewOf(sc);
+  const pad = 24;
+  if (c.bottom > v.bottom - pad) sc.scrollTop += c.bottom - (v.bottom - pad);
+  else if (c.top < v.top + pad) sc.scrollTop -= v.top + pad - c.top;
+}
+
 export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, ink: inkProp, overlay, sizerRef: outerSizer, controls = true }: Props) {
   // Werkzeug "Bewegen": nichts zeichnen, mit Stift, Maus und Finger nur scrollen
   const ink = useMemo(() => (inkProp && inkProp.settings.tool === 'hand' ? { ...inkProp, touch: false, mouse: true } : inkProp), [inkProp]);
@@ -186,7 +219,12 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
     const run = () => {
       frame = 0;
       if (!style.current) return;
+      const sc = scroller.current;
+      const seen = sc ? caretSeen(flow, sc) : false;
       const pagesNeeded = paginate(flow, style.current);
+      // Rutscht die Zeile mit dem Cursor dabei auf die nächste Seite, mit dem Bild nachrücken – aber nur dann
+      // (sonst springt die Ansicht an Stellen, an denen gar nicht getippt wird).
+      if (sc && seen) revealCaret(flow, sc);
       if (pagesNeeded !== last) {
         last = pagesNeeded;
         setTextPages(pagesNeeded);
@@ -237,6 +275,10 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
   useLayoutEffect(() => {
     const sc = (root.current?.closest('.viewer-body') as HTMLElement | null) ?? document.scrollingElement as HTMLElement;
     scroller.current = sc;
+    // Kein „Scroll-Anker“ des Browsers: Die Seitenaufteilung verschiebt beim Tippen Blöcke, und der Browser
+    // scrollte dann mit – die Ansicht sprang plötzlich weit nach unten, weg von der Stelle, an der man schreibt.
+    const anchorBefore = sc.style.overflowAnchor;
+    sc.style.overflowAnchor = 'none';
     const fit = () => {
       const cs = getComputedStyle(sc);
       const avail = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -245,7 +287,10 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(sc);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      sc.style.overflowAnchor = anchorBefore;
+    };
   }, []);
 
   /** Nach dem Zoomen: dieser Punkt der Seiten (in Seiten-Pixeln) soll unter dieser Bildschirmstelle liegen. */
