@@ -62,7 +62,7 @@ export function NotificationSetting() {
     unsupported: tr('Dieser Browser unterstützt keine Benachrichtigungen.'),
     'ios-install': tr('Auf iPhone und iPad gehen Benachrichtigungen nur in der installierten App: Teilen-Symbol → „Zum Home-Bildschirm“, dann die App von dort öffnen.'),
     dev: tr('Im Entwicklungsmodus nicht verfügbar – nur in der veröffentlichten App.'),
-    denied: tr('Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen deines Geräts und lade die Seite neu.'),
+    denied: tr('Benachrichtigungen sind für Fundus blockiert. Erlaube sie in den Website- bzw. App-Einstellungen deines Geräts und lade die Seite neu.'),
   };
   const available = state === 'on' || state === 'off';
 
@@ -127,7 +127,7 @@ export function NotificationSetting() {
         )}
         {state === 'on' && /Android/i.test(navigator.userAgent) && (
           <p className="muted small">
-            {tr('Nur ein Ton, aber kein Pop-up? In den Handy-Einstellungen bei der Lernapp (bzw. bei Chrome → Websites) unter Benachrichtigungen „Als Pop-up anzeigen“ einschalten.')}
+            {tr('Nur ein Ton, aber kein Pop-up? In den Handy-Einstellungen bei Fundus (bzw. bei Chrome → Websites) unter Benachrichtigungen „Als Pop-up anzeigen“ einschalten.')}
           </p>
         )}
         {msg && <p className={`notice ${msg.kind}`}>{msg.text}</p>}

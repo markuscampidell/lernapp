@@ -1,4 +1,6 @@
-# Lernapp
+# Fundus
+
+(Früher „Lernapp“. Web-Adresse, Repo und interne Namen wie `lernapp-…` bleiben absichtlich gleich, damit keine Daten verloren gehen.)
 
 Lernmaterial in Ordnern sammeln – Texte, Bilder, PDFs, Präsentationen, Videos, Audio und jede andere Datei.
 Installierbar als App (PWA) auf Handy und PC, funktioniert offline. Alle Daten bleiben **nur auf dem Gerät** (IndexedDB im Browser).

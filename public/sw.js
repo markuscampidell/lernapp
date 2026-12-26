@@ -1,6 +1,6 @@
 // Offline-Unterstützung: Die App-Hülle wird zwischengespeichert, damit die installierte App ohne Netz startet.
 // VERSION erhöhen, damit Clients nach einem Deploy alte Caches verwerfen.
-const VERSION = 'v28';
+const VERSION = 'v29';
 const CACHE = `lernapp-${VERSION}`;
 // Texte der gewählten Sprache, von der App abgelegt (src/i18n/index.ts). Bleibt bei Updates erhalten.
 const LANG_CACHE = 'lernapp-sprache';
@@ -43,7 +43,7 @@ async function loadTranslator() {
   }
 }
 
-// ---------- Teilen-Ziel (Android: "Teilen" -> Lernapp) ----------
+// ---------- Teilen-Ziel (Android: "Teilen" -> Fundus) ----------
 // Geteilte Dateien landen im "inbox"-Speicher; der Hochladen-Tab holt sie dort ab.
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -139,9 +139,10 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
+    // „Lernapp“ (früherer Name) schickt der Server noch als Titel der Test-Benachrichtigung (supabase/012).
     loadTranslator()
       .then((translate) =>
-        self.registration.showNotification(translate(data.title || 'Lernapp'), {
+        self.registration.showNotification(data.title && data.title !== 'Lernapp' ? translate(data.title) : 'Fundus', {
           body: translate(data.body || ''),
           icon: './icons/icon-192.png',
           tag: data.tag,

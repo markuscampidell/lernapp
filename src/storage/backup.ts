@@ -78,9 +78,9 @@ export async function importBackup(file: Blob, replaceAll: boolean): Promise<{ f
   const buf = new Uint8Array(await file.arrayBuffer());
   const unzipped = await new Promise<Unzipped>((res, rej) => unzip(buf, (err, out) => (err ? rej(err) : res(out))));
   const raw = unzipped[MANIFEST];
-  if (!raw) throw new Error(tr('Das ist kein Lernapp-Backup (lernapp-backup.json fehlt).'));
+  if (!raw) throw new Error(tr('Das ist kein Fundus-Backup (lernapp-backup.json fehlt).'));
   const m = JSON.parse(strFromU8(raw)) as Manifest;
-  if (m.app !== 'lernapp') throw new Error(tr('Das ist kein Lernapp-Backup.'));
+  if (m.app !== 'lernapp') throw new Error(tr('Das ist kein Fundus-Backup.'));
 
   // Beim Hinzufügen neue IDs vergeben, damit nichts überschrieben wird.
   const ids = new Map<string, string>();

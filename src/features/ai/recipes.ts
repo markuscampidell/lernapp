@@ -210,7 +210,7 @@ function materialsBlock(mats: Material[]): string {
 }
 
 const INTRO = (what: string) => `# Auftrag
-Du bist ein erfahrener, genauer Tutor und erstellst ${what} für meine Lern-App („Lernapp“).
+Du bist ein erfahrener, genauer Tutor und erstellst ${what} für meine App („Fundus“).
 Deine Antwort wird nicht von einem Menschen gelesen, sondern von einem Programm automatisch eingelesen. Halte dich deshalb exakt an das Antwortformat weiter unten. Schon kleine Abweichungen (Text vor oder nach dem Codeblock, andere Feldnamen, fehlende Anführungszeichen) können dazu führen, dass nichts importiert wird.`;
 
 function jsonAnswerRules(extra: string[]): string {

@@ -70,7 +70,7 @@ export function InstallBanner() {
     body = (
       
       <>
-        <span className="grow">{tr('Lernapp auf diesem Gerät installieren – schneller Zugriff, auch offline.')}</span>
+        <span className="grow">{tr('Fundus auf diesem Gerät installieren – schneller Zugriff, auch offline.')}</span>
         <button className="btn primary small" onClick={install}>
           {tr('App installieren')}
         </button>

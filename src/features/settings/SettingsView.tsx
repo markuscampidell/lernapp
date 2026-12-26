@@ -46,7 +46,7 @@ export function SettingsView() {
     try {
       const blob = await exportBackup((msg) => setStatus({ kind: 'info', text: msg }));
       const date = new Date().toISOString().slice(0, 10);
-      downloadBlob(blob, tr('Lernapp-Backup-{0}.zip', date));
+      downloadBlob(blob, tr('Fundus-Backup-{0}.zip', date));
       setStatus({ kind: 'good', text: tr('Backup erstellt ({0}).', formatSize(blob.size)) });
     } catch (e) {
       console.error(e);
@@ -189,7 +189,7 @@ export function SettingsView() {
         </button>
       </div>
 
-      <p className="muted small center-text">{tr('Lernapp · Version {0}', __APP_VERSION__)}</p>
+      <p className="muted small center-text">{tr('Fundus · Version {0}', __APP_VERSION__)}</p>
 
       {pendingImport && (
         <Sheet title={tr('Backup importieren')} onClose={() => setPendingImport(null)}>

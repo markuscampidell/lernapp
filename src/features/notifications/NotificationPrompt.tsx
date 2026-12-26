@@ -79,10 +79,10 @@ export function NotificationPrompt() {
           </button>
         }
       >
-        <p>{tr('Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir die Lernapp Benachrichtigungen schicken.')}</p>
+        <p>{tr('Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir Fundus Benachrichtigungen schicken.')}</p>
         <p>
           {tr('Auf iPhone und iPad geht das nur in der installierten App: unten auf')}{' '}<strong>{tr('Teilen')}</strong>{' '}{tr('tippen →')}{' '}
-          <strong>{tr('„Zum Home-Bildschirm“')}</strong>{tr(', dann die Lernapp von dort öffnen. Dort wirst du noch einmal gefragt.')}
+          <strong>{tr('„Zum Home-Bildschirm“')}</strong>{tr(', dann Fundus von dort öffnen. Dort wirst du noch einmal gefragt.')}
         </p>
       </Sheet>
     );

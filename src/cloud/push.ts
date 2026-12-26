@@ -58,8 +58,8 @@ export async function enablePush(): Promise<void> {
   if (permission !== 'granted') {
     throw new Error(
       permission === 'denied'
-        ? tr('Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.')
-        : tr('Ohne deine Erlaubnis kann die Lernapp keine Benachrichtigungen zeigen.'),
+        ? tr('Benachrichtigungen sind für Fundus blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.')
+        : tr('Ohne deine Erlaubnis kann Fundus keine Benachrichtigungen zeigen.'),
     );
   }
   const reg = await registration();

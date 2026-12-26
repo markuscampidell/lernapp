@@ -68,7 +68,7 @@ export function App() {
   return (
     <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <nav className="nav" aria-label={tr('Bereiche')}>
-        <div className="nav-brand">Lernapp</div>
+        <div className="nav-brand">Fundus</div>
         {TABS.map((t) => (
           <button
             key={t.id}

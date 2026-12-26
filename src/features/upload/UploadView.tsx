@@ -189,7 +189,7 @@ export function UploadView() {
 
       {items.length === 0 && !saved && (
         <p className="muted small center-text">
-          {tr('Tipp: In der installierten App auf Android kannst du Dateien auch aus anderen Apps über')}{' '}<strong>{tr('Teilen → Lernapp')}</strong>{' '}{tr('hierher schicken.')}
+          {tr('Tipp: In der installierten App auf Android kannst du Dateien auch aus anderen Apps über')}{' '}<strong>{tr('Teilen → Fundus')}</strong>{' '}{tr('hierher schicken.')}
         </p>
       )}
 

@@ -38,13 +38,13 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'This browser doesn’t support notifications.',
     'Questo browser non supporta le notifiche.',
   ],
-  'Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.': [
-    'Notifications are blocked for Lernapp. Allow them in the website or app settings and try again.',
-    'Le notifiche sono bloccate per Lernapp. Consentile nelle impostazioni del sito o dell’app e riprova.',
+  'Benachrichtigungen sind für Fundus blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.': [
+    'Notifications are blocked for Fundus. Allow them in the website or app settings and try again.',
+    'Le notifiche sono bloccate per Fundus. Consentile nelle impostazioni del sito o dell’app e riprova.',
   ],
-  'Ohne deine Erlaubnis kann die Lernapp keine Benachrichtigungen zeigen.': [
-    'Without your permission, Lernapp can’t show notifications.',
-    'Senza la tua autorizzazione Lernapp non può mostrare notifiche.',
+  'Ohne deine Erlaubnis kann Fundus keine Benachrichtigungen zeigen.': [
+    'Without your permission, Fundus can’t show notifications.',
+    'Senza la tua autorizzazione Fundus non può mostrare notifiche.',
   ],
   'Die App ist noch nicht vollständig geladen. Lade die Seite neu und versuche es erneut.': [
     'The app hasn’t fully loaded yet. Reload the page and try again.',
@@ -794,9 +794,9 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'non esiste più – anche la cartella è stata eliminata.',
   ],
   'Als neue Datei öffnen': ['Open as new file', 'Apri come nuovo file'],
-  'Lernapp auf diesem Gerät installieren – schneller Zugriff, auch offline.': [
-    'Install Lernapp on this device – faster access, even offline.',
-    'Installa Lernapp su questo dispositivo – accesso più rapido, anche offline.',
+  'Fundus auf diesem Gerät installieren – schneller Zugriff, auch offline.': [
+    'Install Fundus on this device – faster access, even offline.',
+    'Installa Fundus su questo dispositivo – accesso più rapido, anche offline.',
   ],
   'App installieren': ['Install app', 'Installa app'],
   'App installieren: Tippe auf': ['Install the app: tap', 'Installa l’app: tocca'],
@@ -848,9 +848,9 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
   'sehen': ['will', 'vedranno'],
   'Benachrichtigungen': ['Notifications', 'Notifiche'],
   'Verstanden': ['Got it', 'Ho capito'],
-  'Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir die Lernapp Benachrichtigungen schicken.': [
-    'Lernapp can send you notifications so you know when there’s something new in your folders.',
-    'Lernapp può inviarti notifiche, così sai quando c’è qualcosa di nuovo nelle vostre cartelle.',
+  'Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir Fundus Benachrichtigungen schicken.': [
+    'Fundus can send you notifications so you know when there’s something new in your folders.',
+    'Fundus può inviarti notifiche, così sai quando c’è qualcosa di nuovo nelle vostre cartelle.',
   ],
   'Auf iPhone und iPad geht das nur in der installierten App: unten auf': [
     'On iPhone and iPad this only works in the installed app: at the bottom, tap',
@@ -858,9 +858,9 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
   ],
   'tippen →': ['→', '→'],
   '„Zum Home-Bildschirm“': ['“Add to Home Screen”', '“Aggiungi alla schermata Home”'],
-  ', dann die Lernapp von dort öffnen. Dort wirst du noch einmal gefragt.': [
-    ', then open Lernapp from there. You’ll be asked again there.',
-    ', poi apri Lernapp da lì. Lì ti verrà chiesto di nuovo.',
+  ', dann Fundus von dort öffnen. Dort wirst du noch einmal gefragt.': [
+    ', then open Fundus from there. You’ll be asked again there.',
+    ', poi apri Fundus da lì. Lì ti verrà chiesto di nuovo.',
   ],
   'Nein, danke': ['No, thanks', 'No, grazie'],
   'Ja, einschalten': ['Yes, turn on', 'Sì, attiva'],
@@ -1909,16 +1909,16 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'Tip: in the installed app on Android, use',
     'Suggerimento: nell’app installata su Android usa',
   ],
-  'Teilen → Lernapp': ['Share → Lernapp', 'Condividi → Lernapp'],
+  'Teilen → Fundus': ['Share → Fundus', 'Condividi → Fundus'],
   'hierher schicken.': ['in other apps to send files here.', 'in altre app per inviare qui i file.'],
   'Zielordner wählen': ['Choose destination folder', 'Scegli la cartella di destinazione'],
   'Datei {0} von {1} …': ['File {0} of {1} …', 'File {0} di {1} …'],
   'ZIP wird erstellt …': ['Creating ZIP …', 'Creazione dello ZIP …'],
-  'Das ist kein Lernapp-Backup (lernapp-backup.json fehlt).': [
-    'This is not a Lernapp backup (lernapp-backup.json is missing).',
-    'Questo non è un backup di Lernapp (manca lernapp-backup.json).',
+  'Das ist kein Fundus-Backup (lernapp-backup.json fehlt).': [
+    'This is not a Fundus backup (lernapp-backup.json is missing).',
+    'Questo non è un backup di Fundus (manca lernapp-backup.json).',
   ],
-  'Das ist kein Lernapp-Backup.': ['This is not a Lernapp backup.', 'Questo non è un backup di Lernapp.'],
+  'Das ist kein Fundus-Backup.': ['This is not a Fundus backup.', 'Questo non è un backup di Fundus.'],
   'Gesendet – die Benachrichtigung sollte in ein paar Sekunden erscheinen.': [
     'Sent – the notification should appear in a few seconds.',
     'Inviata – la notifica dovrebbe apparire tra qualche secondo.',
@@ -1931,9 +1931,9 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'Not available in development mode – only in the published app.',
     'Non disponibile in modalità sviluppo – solo nell’app pubblicata.',
   ],
-  'Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen deines Geräts und lade die Seite neu.': [
-    'Notifications are blocked for Lernapp. Allow them in your device’s website or app settings and reload the page.',
-    'Le notifiche sono bloccate per Lernapp. Consentile nelle impostazioni del sito o dell’app del tuo dispositivo e ricarica la pagina.',
+  'Benachrichtigungen sind für Fundus blockiert. Erlaube sie in den Website- bzw. App-Einstellungen deines Geräts und lade die Seite neu.': [
+    'Notifications are blocked for Fundus. Allow them in your device’s website or app settings and reload the page.',
+    'Le notifiche sono bloccate per Fundus. Consentile nelle impostazioni del sito o dell’app del tuo dispositivo e ricarica la pagina.',
   ],
   'Neues in geteilten Ordnern': ['New items in shared folders', 'Novità nelle cartelle condivise'],
   'Jemand legt eine Datei oder einen Ordner an': ['Someone adds a file or a folder', 'Qualcuno aggiunge un file o una cartella'],
@@ -1964,9 +1964,9 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'Avvisami per (vale su tutti i tuoi dispositivi e per la campanella):',
   ],
   'Test-Benachrichtigung senden': ['Send test notification', 'Invia notifica di prova'],
-  'Nur ein Ton, aber kein Pop-up? In den Handy-Einstellungen bei der Lernapp (bzw. bei Chrome → Websites) unter Benachrichtigungen „Als Pop-up anzeigen“ einschalten.': [
-    'Only a sound but no pop-up? In your phone’s settings for Lernapp (or Chrome → Sites), turn on “Pop on screen” under Notifications.',
-    'Solo un suono ma nessun pop-up? Nelle impostazioni del telefono, per Lernapp (o Chrome → Siti), attiva la visualizzazione pop-up nella sezione Notifiche.',
+  'Nur ein Ton, aber kein Pop-up? In den Handy-Einstellungen bei Fundus (bzw. bei Chrome → Websites) unter Benachrichtigungen „Als Pop-up anzeigen“ einschalten.': [
+    'Only a sound but no pop-up? In your phone’s settings for Fundus (or Chrome → Sites), turn on “Pop on screen” under Notifications.',
+    'Solo un suono ma nessun pop-up? Nelle impostazioni del telefono, per Fundus (o Chrome → Siti), attiva la visualizzazione pop-up nella sezione Notifiche.',
   ],
   'Standard': ['Default', 'Standard'],
   'Punkte hell': ['Dots, light', 'Puntini chiari'],
@@ -1990,7 +1990,7 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
     'Only applies to this device. Your folders and files aren’t translated.',
     'Vale solo per questo dispositivo. Le tue cartelle e i tuoi file non vengono tradotti.',
   ],
-  'Lernapp-Backup-{0}.zip': ['Lernapp-Backup-{0}.zip', 'Lernapp-Backup-{0}.zip'],
+  'Fundus-Backup-{0}.zip': ['Fundus-Backup-{0}.zip', 'Fundus-Backup-{0}.zip'],
   'Backup erstellt ({0}).': ['Backup created ({0}).', 'Backup creato ({0}).'],
   'Backup fehlgeschlagen – evtl. ist es zu groß für den Arbeitsspeicher dieses Geräts.': [
     'Backup failed – it may be too large for this device’s memory.',
@@ -2026,7 +2026,7 @@ export const TEXTS: Record<string, [en: string, it: string]> = {
   'Backup importieren': ['Import backup', 'Importa backup'],
   'Gefahrenzone': ['Danger zone', 'Zona pericolosa'],
   'Alle Daten auf diesem Gerät löschen': ['Delete all data on this device', 'Elimina tutti i dati su questo dispositivo'],
-  'Lernapp · Version {0}': ['Lernapp · Version {0}', 'Lernapp · Versione {0}'],
+  'Fundus · Version {0}': ['Fundus · Version {0}', 'Fundus · Versione {0}'],
   'Vorhandene Ordner bleiben, das Backup kommt zusätzlich dazu.': [
     'Existing folders stay, the backup is added to them.',
     'Le cartelle esistenti restano, il backup viene aggiunto.',
