@@ -1,3 +1,5 @@
+import { tr } from '../i18n';
+
 export type Mark = 'ok' | 'bad' | 'pending';
 
 /** Fortschrittsbalken beim Lernen: grün für richtig, rot für falsch (in der Reihenfolge der Antworten). */
@@ -13,7 +15,7 @@ export function ResultMeter({ total, marks }: { total: number; marks: Mark[] }) 
   const ok = marks.filter((m) => m === 'ok').length;
   const bad = marks.filter((m) => m === 'bad').length;
   return (
-    <div className="meter wide result-meter" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={marks.length} aria-label={`${ok} richtig, ${bad} falsch, ${total} insgesamt`}>
+    <div className="meter wide result-meter" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={marks.length} aria-label={tr('{0} richtig, {1} falsch, {2} insgesamt', ok, bad, total)}>
       {runs.map((r, i) => (
         <div key={i} className={`meter-seg ${r.mark}`} style={{ width: `${(r.count / n) * 100}%` }} />
       ))}

@@ -13,6 +13,7 @@ import { comparable, mergeParts, summarize, type ChangePart } from '../features/
 import type { Handover, Member, Profile, Share, Snapshot } from '../cloud/remote';
 import * as local from './local';
 import { looseFiles, makeBundle, topLevel, type FolderInput, type NewFileInput } from './bundle';
+import { LOCALE, tr } from '../i18n';
 
 export type { FolderInput, NewFileInput } from './bundle';
 
@@ -151,7 +152,7 @@ const Ctx = createContext<LibraryValue | null>(null);
 
 const SNAPSHOT_KEY = 'snapshot';
 const time = (s: string | undefined) => (s ? Date.parse(s) : 0);
-const offlineError = () => new Error('Keine Verbindung zum Server – geteilte Ordner können gerade nur angesehen werden.');
+const offlineError = () => new Error(tr('Keine Verbindung zum Server – geteilte Ordner können gerade nur angesehen werden.'));
 
 /** Eigene und geteilte Ordner zu einem Baum zusammenführen. */
 function merge(localData: local.LocalData, snap: Snapshot | null, me: string | undefined) {
@@ -221,7 +222,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setError(null);
     } catch (e) {
       console.error(e);
-      setError('Die gespeicherten Daten konnten nicht geladen werden. Ist privates Surfen aktiv?');
+      setError(tr('Die gespeicherten Daten konnten nicht geladen werden. Ist privates Surfen aktiv?'));
     } finally {
       setLocalReady(true);
     }
@@ -355,7 +356,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const shareMap = useMemo(() => new Map((snap?.shares ?? []).map((s) => [s.id, s])), [snap]);
   const profileMap = useMemo(() => new Map((snap?.profiles ?? []).map((p) => [p.id, p.username])), [snap]);
 
-  const userName = useCallback((id: string | null | undefined) => (id ? profileMap.get(id) ?? 'Unbekannt' : 'Unbekannt'), [profileMap]);
+  const userName = useCallback((id: string | null | undefined) => (id ? profileMap.get(id) ?? tr('Unbekannt') : tr('Unbekannt')), [profileMap]);
   const avatarMap = useMemo(() => {
     const m = new Map<string, string>();
     for (const p of snap?.profiles ?? []) {
@@ -574,25 +575,25 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         const f = byId.get(id);
         if (!f) continue;
         if (!f.shareId) {
-          if (containsSharedRoot(id)) return `„${f.name}“ enthält einen geteilten Ordner. Beende dort zuerst das Teilen oder verschiebe ihn.`;
+          if (containsSharedRoot(id)) return tr('„{0}“ enthält einen geteilten Ordner. Beende dort zuerst das Teilen oder verschiebe ihn.', f.name);
           continue;
         }
         remoteInvolved = true;
         const foreign = sharedRootsIn(id).find((r) => !isOwner(r.shareId));
-        if (foreign) return `„${f.name}“ enthält den geteilten Ordner „${foreign.name}“ – nur ${userName(shareOf(foreign)?.ownerId)} (Besitzer) kann ihn löschen.`;
+        if (foreign) return tr('„{0}“ enthält den geteilten Ordner „{1}“ – nur {2} (Besitzer) kann ihn löschen.', f.name, foreign.name, userName(shareOf(foreign)?.ownerId));
         if (isRoot(f)) {
-          if (!isOwner(f.shareId)) return `Nur ${userName(shareOf(f)?.ownerId)} (Besitzer) kann „${f.name}“ löschen. Du kannst den Ordner stattdessen verlassen.`;
+          if (!isOwner(f.shareId)) return tr('Nur {0} (Besitzer) kann „{1}“ löschen. Du kannst den Ordner stattdessen verlassen.', userName(shareOf(f)?.ownerId), f.name);
         } else if (!canRemoveRemoteFolder(f)) {
           return canDeleteItem(f)
-            ? `„${f.name}“ enthält Einträge von anderen, die du nicht löschen darfst.`
-            : `„${f.name}“ wurde von ${userName(f.createdBy)} erstellt – du darfst ihn nicht löschen.`;
+            ? tr('„{0}“ enthält Einträge von anderen, die du nicht löschen darfst.', f.name)
+            : tr('„{0}“ wurde von {1} erstellt – du darfst ihn nicht löschen.', f.name, userName(f.createdBy));
         }
       }
       for (const id of fileIds) {
         const f = files.find((x) => x.id === id);
         if (!f?.shareId) continue;
         remoteInvolved = true;
-        if (!canDeleteItem(f)) return `„${fullName(f)}“ wurde von ${userName(f.createdBy)} hinzugefügt – du darfst sie nicht löschen.`;
+        if (!canDeleteItem(f)) return tr('„{0}“ wurde von {1} hinzugefügt – du darfst sie nicht löschen.', fullName(f), userName(f.createdBy));
       }
       if (remoteInvolved && !online) return offlineError().message;
       return null;
@@ -602,31 +603,31 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const moveProblem = useCallback(
     (folderIds: string[], fileIds: string[], targetId: string | null) => {
-      if (targetId === SHARED_ROOT) return 'Hierhin kann nichts verschoben werden.';
-      if (targetId === null && fileIds.length) return 'Dateien können nur in Ordnern liegen.';
+      if (targetId === SHARED_ROOT) return tr('Hierhin kann nichts verschoben werden.');
+      if (targetId === null && fileIds.length) return tr('Dateien können nur in Ordnern liegen.');
       const target = storeOf(targetId);
       let remoteInvolved = target !== 'local';
       for (const id of folderIds) {
         const f = byId.get(id);
         if (!f) continue;
-        if (!canMoveFolder(folders, id, targetId)) return 'Ein Ordner kann dorthin nicht verschoben werden (zu tief verschachtelt oder in sich selbst).';
+        if (!canMoveFolder(folders, id, targetId)) return tr('Ein Ordner kann dorthin nicht verschoben werden (zu tief verschachtelt oder in sich selbst).');
         if (isRoot(f)) {
-          if (!isOwner(f.shareId)) return `„${f.name}“ ist ein geteilter Ordner – nur der Besitzer kann ihn verschieben.`;
-          if (target !== 'local' && !isOwner(target)) return 'Ein geteilter Ordner kann nur in eigene geteilte Ordner verschoben werden.';
+          if (!isOwner(f.shareId)) return tr('„{0}“ ist ein geteilter Ordner – nur der Besitzer kann ihn verschieben.', f.name);
+          if (target !== 'local' && !isOwner(target)) return tr('Ein geteilter Ordner kann nur in eigene geteilte Ordner verschoben werden.');
           if (target !== 'local' || shareMap.get(f.shareId!)?.inside) remoteInvolved = true;
           continue;
         }
         const src = f.shareId ?? 'local';
         if (src === 'local') {
-          if (target !== 'local' && containsSharedRoot(id)) return `„${f.name}“ enthält einen geteilten Ordner und kann daher nicht in einen geteilten Ordner.`;
+          if (target !== 'local' && containsSharedRoot(id)) return tr('„{0}“ enthält einen geteilten Ordner und kann daher nicht in einen geteilten Ordner.', f.name);
           continue;
         }
         remoteInvolved = true;
-        if (src !== target && containsSharedRoot(id)) return `„${f.name}“ enthält einen geteilten Ordner und kann daher nur innerhalb dieses geteilten Ordners verschoben werden.`;
+        if (src !== target && containsSharedRoot(id)) return tr('„{0}“ enthält einen geteilten Ordner und kann daher nur innerhalb dieses geteilten Ordners verschoben werden.', f.name);
         if (src === target ? !canModify(f) : !canRemoveRemoteFolder(f)) {
           return src === target
-            ? `„${f.name}“ wurde von ${userName(f.createdBy)} erstellt – du darfst ihn nicht verschieben.`
-            : `„${f.name}“ kann nur aus dem geteilten Ordner heraus, wenn du alles darin löschen darfst.`;
+            ? tr('„{0}“ wurde von {1} erstellt – du darfst ihn nicht verschieben.', f.name, userName(f.createdBy))
+            : tr('„{0}“ kann nur aus dem geteilten Ordner heraus, wenn du alles darin löschen darfst.', f.name);
         }
       }
       for (const id of fileIds) {
@@ -634,7 +635,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         if (!f?.shareId) continue;
         remoteInvolved = true;
         if (f.shareId === target ? !canModify(f) : !canDeleteItem(f)) {
-          return `„${fullName(f)}“ wurde von ${userName(f.createdBy)} hinzugefügt – du darfst sie ${f.shareId === target ? 'nicht verschieben' : 'nicht aus dem geteilten Ordner nehmen'}.`;
+          return tr('„{0}“ wurde von {1} hinzugefügt – du darfst sie {2}.', fullName(f), userName(f.createdBy), f.shareId === target ? tr('nicht verschieben') : tr('nicht aus dem geteilten Ordner nehmen'));
         }
       }
       if (remoteInvolved && !online) return offlineError().message;
@@ -646,19 +647,19 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const shareProblem = useCallback(
     (folderId: string) => {
       const f = byId.get(folderId);
-      if (!f) return 'Ordner nicht gefunden.';
-      if (!me) return 'Melde dich an, um Ordner zu teilen.';
+      if (!f) return tr('Ordner nicht gefunden.');
+      if (!me) return tr('Melde dich an, um Ordner zu teilen.');
       if (f.shareId && isRoot(f)) return null; // schon geteilt -> Mitglieder verwalten
       // Unterordner eines eigenen geteilten Ordners (z. B. „Auf allen Geräten“): kann eigens mit weiteren Personen geteilt werden.
       if (f.shareId) {
-        if (!isOwner(f.shareId)) return 'Nur der Besitzer kann einen Unterordner eigens mit weiteren Personen teilen.';
-        if (orphans.has(folderId)) return 'Dieser geteilte Ordner ist gerade nicht verfügbar.';
+        if (!isOwner(f.shareId)) return tr('Nur der Besitzer kann einen Unterordner eigens mit weiteren Personen teilen.');
+        if (orphans.has(folderId)) return tr('Dieser geteilte Ordner ist gerade nicht verfügbar.');
         if (!online) return offlineError().message;
         return null;
       }
-      if (orphans.has(folderId)) return 'Dieser geteilte Ordner ist gerade nicht verfügbar.';
+      if (orphans.has(folderId)) return tr('Dieser geteilte Ordner ist gerade nicht verfügbar.');
       const foreign = sharedRootsIn(folderId).find((r) => !isOwner(r.shareId));
-      if (foreign) return `„${f.name}“ enthält „${foreign.name}“, der dir nicht gehört.`;
+      if (foreign) return tr('„{0}“ enthält „{1}“, der dir nicht gehört.', f.name, foreign.name);
       if (!online) return offlineError().message;
       return null;
     },
@@ -737,8 +738,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const createFolder = useCallback<LibraryValue['createFolder']>(
     async (parentId, input) => {
-      if (parentId === SHARED_ROOT) throw new Error('Neue Ordner bitte unter „Meine Ordner“ anlegen.');
-      if (parentId && depthOf(folders, parentId) >= MAX_DEPTH) throw new Error('Maximale Ordnertiefe erreicht.');
+      if (parentId === SHARED_ROOT) throw new Error(tr('Neue Ordner bitte unter „Meine Ordner“ anlegen.'));
+      if (parentId && depthOf(folders, parentId) >= MAX_DEPTH) throw new Error(tr('Maximale Ordnertiefe erreicht.'));
       const store = storeOf(parentId);
       if (store === 'local') {
         const f = await local.createFolder(parentId, input);
@@ -888,7 +889,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     async (file, blob, name) => {
       if (file.shareId) {
         requireOnline();
-        if (!canModify(file)) throw new Error('Nur die Person, die die Datei hinzugefügt hat, oder der Besitzer kann sie ändern.');
+        if (!canModify(file)) throw new Error(tr('Nur die Person, die die Datei hinzugefügt hat, oder der Besitzer kann sie ändern.'));
         // Vorher/Nachher vergleichen, damit die anderen sehen, was sich geändert hat (stark vereinfacht).
         const kind = fileKind(file);
         let before: string | null = null;
@@ -912,7 +913,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     async (item, access) => {
       if (!item.shareId) return;
       requireOnline();
-      if (!canSetAccess(item)) throw new Error('Nur die Person, die den Eintrag erstellt hat, oder der Besitzer kann die Rechte ändern.');
+      if (!canSetAccess(item)) throw new Error(tr('Nur die Person, die den Eintrag erstellt hat, oder der Besitzer kann die Rechte ändern.'));
       await remote.setAccess('folderId' in item ? 'files' : 'folders', item.id, access);
       await refreshRemote();
     },
@@ -928,7 +929,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const splitShare = useCallback(
     async (sub: Folder, userIds: string[], onProgress?: (msg: string) => void): Promise<string> => {
       const outer = sub.shareId!;
-      onProgress?.('Dateien werden vorbereitet …');
+      onProgress?.(tr('Dateien werden vorbereitet …'));
       const nested = outerRootsIn(sub.id);
       const bundle = await makeBundle(folders, files, [sub.id], [], loadBlob, nested.map((f) => f.id));
       const ids = new Map<string, string>();
@@ -942,8 +943,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       const shareId = await remote.createShare(rootId);
       try {
         const total = moved.files.length;
-        onProgress?.(total ? `Wird übertragen … 0/${total}` : 'Wird übertragen …');
-        await remote.importBundle(shareId, null, moved, (n) => onProgress?.(`Wird übertragen … ${n}/${total}`));
+        onProgress?.(total ? tr('Wird übertragen … 0/{0}', total) : tr('Wird übertragen …'));
+        await remote.importBundle(shareId, null, moved, (n) => onProgress?.(tr('Wird übertragen … {0}/{1}', n, total)));
         await remote.setInside(shareId, sub.parentId);
         for (const f of nested) await remote.setInside(f.shareId!, ids.get(f.parentId!) ?? sub.parentId);
         await remote.addMembers(shareId, userIds);
@@ -952,7 +953,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         await remote.deleteShare(shareId, [], []).catch(() => {});
         throw e;
       }
-      onProgress?.('Wird aufgeräumt …');
+      onProgress?.(tr('Wird aufgeräumt …'));
       // Eigene Rechte-Einstellungen und Häkchen mitnehmen (beides nicht im Paket).
       for (const f of folders) if (f.shareId === outer && f.access && ids.has(f.id)) await remote.setAccess('folders', ids.get(f.id)!, f.access).catch(() => {});
       for (const f of files) if (f.shareId === outer && f.access && ids.has(f.id)) await remote.setAccess('files', ids.get(f.id)!, f.access).catch(() => {});
@@ -968,14 +969,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const shareFileProblem = useCallback(
     (fileId: string) => {
       const file = files.find((f) => f.id === fileId);
-      if (!file) return 'Datei nicht gefunden.';
-      if (!me) return 'Melde dich an, um zu teilen.';
+      if (!file) return tr('Datei nicht gefunden.');
+      if (!me) return tr('Melde dich an, um zu teilen.');
       const parent = byId.get(file.folderId);
-      if (!parent) return 'Ordner nicht gefunden.';
+      if (!parent) return tr('Ordner nicht gefunden.');
       if (parent.shareId && !isOwner(parent.shareId))
-        return 'Diese Datei liegt in einem geteilten Ordner von jemand anderem – dort kann nur der ganze Ordner geteilt werden.';
-      if (orphans.has(parent.id)) return 'Dieser geteilte Ordner ist gerade nicht verfügbar.';
-      if (depthOf(folders, parent.id) >= MAX_DEPTH) return 'Hier ist kein weiterer Unterordner möglich (maximale Ordnertiefe).';
+        return tr('Diese Datei liegt in einem geteilten Ordner von jemand anderem – dort kann nur der ganze Ordner geteilt werden.');
+      if (orphans.has(parent.id)) return tr('Dieser geteilte Ordner ist gerade nicht verfügbar.');
+      if (depthOf(folders, parent.id) >= MAX_DEPTH) return tr('Hier ist kein weiterer Unterordner möglich (maximale Ordnertiefe).');
       if (!online) return offlineError().message;
       return null;
     },
@@ -988,7 +989,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       if (problem) throw new Error(problem);
       const file = files.find((f) => f.id === fileId)!;
       const parent = byId.get(file.folderId)!;
-      onProgress?.('Datei wird vorbereitet …');
+      onProgress?.(tr('Datei wird vorbereitet …'));
       const bundle = await makeBundle(folders, files, [], [file.id], loadBlob);
       const rootId = newId();
       const created = new Date().toISOString();
@@ -1000,7 +1001,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       };
       const shareId = await remote.createShare(rootId);
       try {
-        onProgress?.('Hochladen …');
+        onProgress?.(tr('Hochladen …'));
         await remote.importBundle(shareId, null, moved);
         // In einem eigenen geteilten Ordner (z. B. „Auf allen Geräten“) dort einhängen.
         if (parent.shareId) await remote.setInside(shareId, parent.id);
@@ -1009,7 +1010,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         await remote.deleteShare(shareId, [], []).catch(() => {});
         throw e;
       }
-      onProgress?.('Wird aufgeräumt …');
+      onProgress?.(tr('Wird aufgeräumt …'));
       if (parent.shareId) {
         if (file.access) await remote.setAccess('files', newFileId, file.access).catch(() => {});
         await remote.copyChecks(new Map([[file.id, newFileId]])).catch(() => {});
@@ -1032,15 +1033,15 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       if (problem) throw new Error(problem);
       const sub = byId.get(folderId);
       if (sub?.shareId) return splitShare(sub, userIds, onProgress);
-      onProgress?.('Dateien werden vorbereitet …');
+      onProgress?.(tr('Dateien werden vorbereitet …'));
       // Bereits geteilte Ordner darin bleiben eigene geteilte Ordner und werden nur eingehängt.
       const nested = outerRootsIn(folderId);
       const bundle = await makeBundle(folders, files, [folderId], [], loadBlob, nested.map((f) => f.id));
       const shareId = await remote.createShare(folderId);
       try {
         const total = bundle.files.length;
-        onProgress?.(total ? `Hochladen … 0/${total}` : 'Hochladen …');
-        await remote.importBundle(shareId, null, bundle, (n) => onProgress?.(`Hochladen … ${n}/${total}`));
+        onProgress?.(total ? tr('Hochladen … 0/{0}', total) : tr('Hochladen …'));
+        await remote.importBundle(shareId, null, bundle, (n) => onProgress?.(tr('Hochladen … {0}/{1}', n, total)));
         for (const f of nested) await remote.setInside(f.shareId!, f.parentId);
         await remote.addMembers(shareId, userIds);
       } catch (e) {
@@ -1058,27 +1059,27 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const stopSharing = useCallback<LibraryValue['stopSharing']>(
     async (shareId, onProgress) => {
       const share = shareMap.get(shareId);
-      if (!share || share.ownerId !== me) throw new Error('Nur der Besitzer kann das Teilen beenden.');
+      if (!share || share.ownerId !== me) throw new Error(tr('Nur der Besitzer kann das Teilen beenden.'));
       requireOnline();
       const root = byId.get(share.rootId);
-      if (!root) throw new Error('Ordner nicht gefunden.');
+      if (!root) throw new Error(tr('Ordner nicht gefunden.'));
       // Liegt in einem anderen geteilten Ordner: nur die eigenen Personen entfernen – er bleibt dort für dessen Personen.
       // Ebenso bei "Auf allen Geräten": der Ordner bleibt auf dem Server, nur die anderen Personen verlieren den Zugriff.
       if (parentShareOf(shareId) || user?.sync) {
-        onProgress?.('Personen werden entfernt …');
+        onProgress?.(tr('Personen werden entfernt …'));
         for (const m of snap?.members.filter((x) => x.shareId === shareId) ?? []) await remote.removeMember(shareId, m.userId);
         await refreshRemote();
         return;
       }
-      onProgress?.('Dateien werden heruntergeladen …');
+      onProgress?.(tr('Dateien werden heruntergeladen …'));
       const nested = outerRootsIn(root.id);
       const bundle = await makeBundle(folders, files, [root.id], [], loadBlob, nested.map((f) => f.id));
       const target = root.parentId === SHARED_ROOT ? null : root.parentId;
-      onProgress?.('Wird auf diesem Gerät gespeichert …');
+      onProgress?.(tr('Wird auf diesem Gerät gespeichert …'));
       await local.importBundle(target, bundle);
       // Darin liegende geteilte Ordner bleiben geteilt und an ihrer Stelle.
       for (const f of nested) await local.putPlaceholder({ id: f.id, parentId: f.parentId, name: f.name, shareId: f.shareId!, createdAt: f.createdAt, createdBy: me });
-      onProgress?.('Wird vom Server entfernt …');
+      onProgress?.(tr('Wird vom Server entfernt …'));
       await remote.deleteShare(shareId, folders, files);
       await reload();
     },
@@ -1120,7 +1121,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const handoverParts = useCallback(
     (id: string) => {
       const h = rawSnap?.handovers?.find((x) => x.id === id);
-      if (!h || !rawSnap) throw new Error('Diese Übergabe gibt es nicht mehr.');
+      if (!h || !rawSnap) throw new Error(tr('Diese Übergabe gibt es nicht mehr.'));
       const set = new Set(h.shareIds);
       const hShares = rawSnap.shares.filter((s) => set.has(s.id));
       const hFolders = rawSnap.folders.filter((f) => set.has(f.shareId!));
@@ -1144,7 +1145,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         files: hFiles.length,
         bytes: hFiles.reduce((sum, f) => sum + (f.size || 0), 0),
         names: tops.map((s) => hFolders.find((f) => f.id === s.rootId)?.name ?? '').filter(Boolean),
-        people: [...people].map((id) => profileMap.get(id) ?? 'Unbekannt').sort((a, b) => a.localeCompare(b, 'de', { sensitivity: 'base' })),
+        people: [...people].map((id) => profileMap.get(id) ?? tr('Unbekannt')).sort((a, b) => a.localeCompare(b, LOCALE, { sensitivity: 'base' })),
       };
     },
     [handoverParts, rawSnap, me, profileMap],
@@ -1164,7 +1165,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         await reload();
         return;
       }
-      onProgress?.('Dateien werden heruntergeladen …');
+      onProgress?.(tr('Dateien werden heruntergeladen …'));
       // Innere geteilte Ordner liegen danach als normale Unterordner dort, wo sie eingehängt waren.
       const tree = hFolders.map((f) => {
         if (f.parentId !== null) return f;
@@ -1173,9 +1174,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       });
       const bundle = await makeBundle(tree, hFiles, tops.map((s) => s.rootId), [], loadBlob);
       const total = bundle.files.length;
-      onProgress?.('Wird auf diesem Gerät gespeichert …');
-      await local.importBundle(null, bundle, (n) => onProgress?.(`Wird auf diesem Gerät gespeichert … ${n}/${total}`));
-      onProgress?.('Wird vom Server entfernt …');
+      onProgress?.(tr('Wird auf diesem Gerät gespeichert …'));
+      await local.importBundle(null, bundle, (n) => onProgress?.(tr('Wird auf diesem Gerät gespeichert … {0}/{1}', n, total)));
+      onProgress?.(tr('Wird vom Server entfernt …'));
       for (const s of hShares) await remote.deleteShare(s.id, hFolders, hFiles);
       await remote.closeHandover(id);
       await reload();
@@ -1201,23 +1202,23 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback<LibraryValue['deleteAccount']>(
     async (recipient, wipeLocal, onProgress) => {
-      if (!me || !supabase) throw new Error('Du bist nicht angemeldet.');
+      if (!me || !supabase) throw new Error(tr('Du bist nicht angemeldet.'));
       requireOnline();
-      onProgress?.('Wird vorbereitet …');
+      onProgress?.(tr('Wird vorbereitet …'));
       // Frischer Stand: auch Ordner, die mir übergeben wurden und noch warten, gehören dazu.
       const fresh = await remote.fetchSnapshot(me);
       if (!fresh.handoversReady) throw new Error(remote.NOT_READY);
       const owned = fresh.shares.filter((s) => s.ownerId === me);
       if (!recipient) {
         for (let i = 0; i < owned.length; i++) {
-          onProgress?.(`Geteilte Ordner werden gelöscht … ${i + 1}/${owned.length}`);
+          onProgress?.(tr('Geteilte Ordner werden gelöscht … {0}/{1}', i + 1, owned.length));
           await remote.deleteShare(owned[i].id, fresh.folders, fresh.files);
         }
       }
-      onProgress?.('Konto wird gelöscht …');
+      onProgress?.(tr('Konto wird gelöscht …'));
       await remote.deleteOwnAccount(recipient);
       if (wipeLocal) {
-        onProgress?.('Daten auf diesem Gerät werden gelöscht …');
+        onProgress?.(tr('Daten auf diesem Gerät werden gelöscht …'));
         await db.clearAll();
       } else {
         // Platzhalter der eigenen geteilten Ordner auf diesem Gerät entfernen („Meine Ordner“ bleiben).
@@ -1251,9 +1252,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     if (!nextToSync || !online || !localReady || !authReady || !remoteReady || syncRunning.current) return;
     syncRunning.current = true;
     const f = nextToSync;
-    setSyncBusy(`„${f.name}“ wird hochgeladen …`);
-    shareFolder(f.id, [], (msg) => setSyncBusy(`„${f.name}“: ${msg}`))
-      .catch((e) => setSyncErrors((list) => [...list, { id: f.id, name: f.name, message: e instanceof Error ? e.message : 'Das hat nicht geklappt.' }]))
+    setSyncBusy(tr('„{0}“ wird hochgeladen …', f.name));
+    shareFolder(f.id, [], (msg) => setSyncBusy(tr('„{0}“: {1}', f.name, msg)))
+      .catch((e) => setSyncErrors((list) => [...list, { id: f.id, name: f.name, message: e instanceof Error ? e.message : tr('Das hat nicht geklappt.') }]))
       .finally(() => {
         syncRunning.current = false;
         setSyncBusy(null);

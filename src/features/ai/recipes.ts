@@ -7,6 +7,7 @@ import { MAX_ENTRIES, parseWheel, type Wheel } from '../wheel/wheel';
 import { gapsOf, parseGapsDoc, type GapsDoc } from '../gaps/gaps';
 import { extractJson, markdownToHtml, splitTitle, unfence } from './answer';
 import { attachmentsOf, type Material } from './materials';
+import { LANG, LOCALE, tr } from '../../i18n';
 
 export type AiKind = 'cards' | 'quiz' | 'gaps' | 'doc' | 'note' | 'chart' | 'wheel';
 
@@ -16,7 +17,7 @@ export interface AiSettings {
   source: 'materials' | 'open';
   /** Die große Frage: Was soll mit den Unterlagen passieren, besondere Wünsche? */
   wish: string;
-  language: 'de' | 'en' | 'material';
+  language: 'de' | 'it' | 'en' | 'material';
   /** Anzahl Karten / Fragen / Lücken / Datenpunkte / Einträge – null = die KI entscheidet */
   count: number | null;
   cardStyle: 'mixed' | 'term' | 'question';
@@ -78,20 +79,21 @@ export const KINDS: {
   /** Kurze Erklärung im Auswahl-Schritt */
   text: string;
 }[] = [
-  { id: 'cards', icon: 'cards', label: 'Karteikarten', count: { label: 'Anzahl Karten', min: 3, max: 150, def: 20 }, text: 'Vorder- und Rückseite zum Lernen' },
-  { id: 'quiz', icon: 'quiz', label: 'Quiz', count: { label: 'Anzahl Fragen', min: 3, max: 60, def: 10 }, text: 'Multiple Choice mit Erklärungen' },
-  { id: 'gaps', icon: 'gaps', label: 'Lückentext', count: { label: 'Anzahl Lücken', min: 3, max: 60, def: 12 }, text: 'Wörter einsetzen oder selbst schreiben' },
-  { id: 'doc', icon: 'richdoc', label: 'Text-Dokument', count: null, text: 'Zusammenfassung, Lernzettel, Erklärung …' },
-  { id: 'note', icon: 'text', label: 'Notiz', count: null, text: 'Kurzer reiner Text' },
-  { id: 'chart', icon: 'chart', label: 'Diagramm', count: { label: 'Anzahl Datenpunkte', min: 2, max: MAX_POINTS, def: 8 }, text: 'Zahlen als Säulen, Linie, Kreis …' },
-  { id: 'wheel', icon: 'wheel', label: 'Glücksrad', count: { label: 'Anzahl Einträge', min: 2, max: MAX_ENTRIES, def: 12 }, text: 'Zufällig Themen oder Aufgaben ziehen' },
+  { id: 'cards', icon: 'cards', label: tr('Karteikarten'), count: { label: tr('Anzahl Karten'), min: 3, max: 150, def: 20 }, text: tr('Vorder- und Rückseite zum Lernen') },
+  { id: 'quiz', icon: 'quiz', label: tr('Quiz'), count: { label: tr('Anzahl Fragen'), min: 3, max: 60, def: 10 }, text: tr('Multiple Choice mit Erklärungen') },
+  { id: 'gaps', icon: 'gaps', label: tr('Lückentext'), count: { label: tr('Anzahl Lücken'), min: 3, max: 60, def: 12 }, text: tr('Wörter einsetzen oder selbst schreiben') },
+  { id: 'doc', icon: 'richdoc', label: tr('Text-Dokument'), count: null, text: tr('Zusammenfassung, Lernzettel, Erklärung …') },
+  { id: 'note', icon: 'text', label: tr('Notiz'), count: null, text: tr('Kurzer reiner Text') },
+  { id: 'chart', icon: 'chart', label: tr('Diagramm'), count: { label: tr('Anzahl Datenpunkte'), min: 2, max: MAX_POINTS, def: 8 }, text: tr('Zahlen als Säulen, Linie, Kreis …') },
+  { id: 'wheel', icon: 'wheel', label: tr('Glücksrad'), count: { label: tr('Anzahl Einträge'), min: 2, max: MAX_ENTRIES, def: 12 }, text: tr('Zufällig Themen oder Aufgaben ziehen') },
 ];
 export const kindInfo = (k: AiKind) => KINDS.find((x) => x.id === k)!;
 
 const LANGUAGE: Record<AiSettings['language'], string> = {
   de: 'Deutsch',
+  it: 'Italienisch',
   en: 'Englisch',
-  material: 'dieselbe Sprache wie die Materialien (ohne Materialien: Deutsch)',
+  material: `dieselbe Sprache wie die Materialien (ohne Materialien: ${{ de: 'Deutsch', it: 'Italienisch', en: 'Englisch' }[LANG]})`,
 };
 
 const usable = (mats: Material[]) => mats.filter((m) => (m.route === 'text' && m.text) || attachmentsOf(m).length > 0);
@@ -733,25 +735,25 @@ function wrongKind(o: Obj, kind: AiKind): string | null {
     ['gaps', typeof o.text === 'string' && o.text.includes('[[')],
   ];
   const other = found.find(([k, h]) => h && k !== kind);
-  if (other && !found.some(([k, h]) => h && k === kind)) return `Das sieht nach „${kindInfo(other[0]).label}“ aus, nicht nach „${kindInfo(kind).label}“. Hast du oben die richtige Art gewählt?`;
+  if (other && !found.some(([k, h]) => h && k === kind)) return tr('Das sieht nach „{0}“ aus, nicht nach „{1}“. Hast du oben die richtige Art gewählt?', kindInfo(other[0]).label, kindInfo(kind).label);
   return null;
 }
 
 function countWarning(got: number, wanted: number, noun: string, plural: string, exact: boolean): string | null {
   if (got === wanted || (!exact && got < wanted && got > 0)) return null;
-  return `Du wolltest ${wanted} ${plural}, die KI hat ${got} ${got === 1 ? noun : plural} geliefert.`;
+  return tr('Du wolltest {0} {1}, die KI hat {2} {3} geliefert.', wanted, plural, got, got === 1 ? noun : plural);
 }
 
 /** Name mit „(KI)“ am Ende, damit man sieht, was von einer KI stammt (lässt sich im Editor ändern). */
-export const KI_SUFFIX = ' (KI)';
+export const KI_SUFFIX = tr(' (KI)');
 export function withKi(title: string, fallback: string): string {
-  const t = (title.trim() || fallback).replace(/\s*\((KI|AI)\)\s*$/i, '').slice(0, 120 - KI_SUFFIX.length).trim();
+  const t = (title.trim() || fallback).replace(/\s*\((KI|AI|IA)\)\s*$/i, '').slice(0, 120 - KI_SUFFIX.length).trim();
   return `${t}${KI_SUFFIX}`;
 }
 
 /** „Beschreibung: …“ aus der ersten Zeile holen (Text-Dokument und Notiz). */
 function takeDescription(text: string): { description: string; rest: string } {
-  const m = text.match(/^\s*(?:>\s*)?\*{0,2}Beschreibung\*{0,2}\s*:\s*(.*)(\n|$)/i);
+  const m = text.match(/^\s*(?:>\s*)?\*{0,2}(?:Beschreibung|Descrizione|Description)\*{0,2}\s*:\s*(.*)(\n|$)/i);
   if (!m) return { description: '', rest: text };
   return { description: m[1].replace(/[*_]/g, '').trim().slice(0, 500), rest: text.slice(m[0].length) };
 }
@@ -765,34 +767,34 @@ export function parseAnswer(answer: string, s: AiSettings): Parsed {
 
 function parseRaw(answer: string, s: AiSettings): Parsed {
   const kind = s.kind;
-  if (!answer.trim()) throw new Error('Füge zuerst die Antwort der KI ein.');
+  if (!answer.trim()) throw new Error(tr('Füge zuerst die Antwort der KI ein.'));
 
   if (kind === 'doc') {
     const md = unfence(answer);
-    if (/^\s*\{[\s\S]*"(cards|questions|points|entries)"/.test(md)) throw new Error('Das ist JSON, kein Text-Dokument. Hast du oben die richtige Art gewählt?');
+    if (/^\s*\{[\s\S]*"(cards|questions|points|entries)"/.test(md)) throw new Error(tr('Das ist JSON, kein Text-Dokument. Hast du oben die richtige Art gewählt?'));
     const { title, body: withDesc } = splitTitle(md);
     const { description, rest: body } = takeDescription(withDesc);
     const html = markdownToHtml(body);
-    if (!html.replace(/<[^>]+>/g, '').trim() && !html.includes('class="math"')) throw new Error('In der Antwort steht kein Text.');
+    if (!html.replace(/<[^>]+>/g, '').trim() && !html.includes('class="math"')) throw new Error(tr('In der Antwort steht kein Text.'));
     const sections = (body.match(/^##\s/gm) ?? []).length;
     const warnings: string[] = [];
-    if (!title) warnings.push('Die KI hat keinen Titel („# …“) mitgeschickt – gib dem Dokument im Editor einen Namen.');
-    if (/<\/?(div|table|span|p|br)\b/i.test(body.replace(/^\s*\|.*\|\s*$/gm, ''))) warnings.push('Die KI hat HTML verwendet – das wird nur teilweise übernommen.');
-    return { result: { kind, title, html, description }, summary: `Text-Dokument${title ? ` „${title}“` : ''} mit ${sections} ${sections === 1 ? 'Abschnitt' : 'Abschnitten'} erkannt`, warnings };
+    if (!title) warnings.push(tr('Die KI hat keinen Titel („# …“) mitgeschickt – gib dem Dokument im Editor einen Namen.'));
+    if (/<\/?(div|table|span|p|br)\b/i.test(body.replace(/^\s*\|.*\|\s*$/gm, ''))) warnings.push(tr('Die KI hat HTML verwendet – das wird nur teilweise übernommen.'));
+    return { result: { kind, title, html, description }, summary: tr('Text-Dokument{0} mit {1} {2} erkannt', title ? tr(' „{0}“', title) : '', sections, sections === 1 ? tr('Abschnitt##1') : tr('Abschnitten##n')), warnings };
   }
 
   if (kind === 'note') {
     let t = unfence(answer).trim();
     let title = '';
-    const m = t.match(/^\s*Titel\s*:\s*(.+)(\n|$)/i);
+    const m = t.match(/^\s*(?:Titel|Titolo|Title)\s*:\s*(.+)(\n|$)/i);
     if (m) {
       title = m[1].trim().slice(0, 120);
       t = t.slice(m[0].length);
     }
     const d = takeDescription(t);
     t = d.rest.trim();
-    if (!t) throw new Error('In der Antwort steht kein Text.');
-    return { result: { kind, title, text: t, description: d.description }, summary: `Notiz${title ? ` „${title}“` : ''} erkannt (${t.length.toLocaleString('de')} Zeichen)`, warnings: [] };
+    if (!t) throw new Error(tr('In der Antwort steht kein Text.'));
+    return { result: { kind, title, text: t, description: d.description }, summary: tr('Notiz{0} erkannt ({1} Zeichen)', title ? tr(' „{0}“', title) : '', t.length.toLocaleString(LOCALE)), warnings: [] };
   }
 
   const o = extractJson(answer);
@@ -811,12 +813,12 @@ function parseRaw(answer: string, s: AiSettings): Parsed {
         })),
       }),
     ).cards.filter((c) => c.front.trim() || c.back.trim());
-    if (!cards.length) throw new Error('Keine Karteikarten gefunden. Steht in der Antwort eine Liste "cards" mit "front" und "back"?');
+    if (!cards.length) throw new Error(tr('Keine Karteikarten gefunden. Steht in der Antwort eine Liste "cards" mit "front" und "back"?'));
     const half = cards.filter((c) => !c.front.trim() || !c.back.trim()).length;
-    if (half) warnings.push(`${half} ${half === 1 ? 'Karte hat' : 'Karten haben'} eine leere Seite.`);
-    const cw = s.count != null ? countWarning(cards.length, s.count, 'Karte', 'Karten', true) : null;
+    if (half) warnings.push(tr('{0} {1} eine leere Seite.', half, half === 1 ? tr('Karte hat##1') : tr('Karten haben##n')));
+    const cw = s.count != null ? countWarning(cards.length, s.count, tr('Karte##1'), tr('Karten##n'), true) : null;
     if (cw) warnings.push(cw);
-    return { result: { kind, title: titleOf(o), cards, description }, summary: `${cards.length} ${cards.length === 1 ? 'Karte' : 'Karten'} erkannt`, warnings };
+    return { result: { kind, title: titleOf(o), cards, description }, summary: `${cards.length} ${cards.length === 1 ? tr('Karte##1') : tr('Karten##n')} erkannt`, warnings };
   }
 
   if (kind === 'quiz') {
@@ -836,22 +838,22 @@ function parseRaw(answer: string, s: AiSettings): Parsed {
       };
     });
     const questions = parseQuiz(JSON.stringify({ questions: normalized })).questions.filter((q) => q.text.trim());
-    if (!questions.length) throw new Error('Keine Quizfragen gefunden. Steht in der Antwort eine Liste "questions" mit "text" und "answers"?');
+    if (!questions.length) throw new Error(tr('Keine Quizfragen gefunden. Steht in der Antwort eine Liste "questions" mit "text" und "answers"?'));
     const noRight = questions.filter((q) => !q.answers.some((a) => a.correct)).length;
     const few = questions.filter((q) => q.answers.filter((a) => a.text.trim()).length < 2).length;
-    if (noRight) warnings.push(`${noRight} ${noRight === 1 ? 'Frage hat' : 'Fragen haben'} keine richtige Antwort – bitte im Editor markieren.`);
-    if (few) warnings.push(`${few} ${few === 1 ? 'Frage hat' : 'Fragen haben'} weniger als zwei Antworten.`);
+    if (noRight) warnings.push(tr('{0} {1} keine richtige Antwort – bitte im Editor markieren.', noRight, noRight === 1 ? tr('Frage hat##1') : tr('Fragen haben##n')));
+    if (few) warnings.push(tr('{0} {1} weniger als zwei Antworten.', few, few === 1 ? tr('Frage hat##1') : tr('Fragen haben##n')));
     if (!s.multi) {
       const multi = questions.filter((q) => q.answers.filter((a) => a.correct).length > 1).length;
-      if (multi) warnings.push(`${multi} ${multi === 1 ? 'Frage hat' : 'Fragen haben'} mehrere richtige Antworten, obwohl nur eine richtig sein sollte.`);
+      if (multi) warnings.push(tr('{0} {1} mehrere richtige Antworten, obwohl nur eine richtig sein sollte.', multi, multi === 1 ? tr('Frage hat##1') : tr('Fragen haben##n')));
     }
-    const cw = s.count != null ? countWarning(questions.length, s.count, 'Frage', 'Fragen', true) : null;
+    const cw = s.count != null ? countWarning(questions.length, s.count, tr('Frage##1'), tr('Fragen##n'), true) : null;
     if (cw) warnings.push(cw);
     if (s.answers != null) {
       const off = questions.filter((q) => q.answers.filter((a) => a.text.trim()).length !== s.answers).length;
-      if (off) warnings.push(`${off} ${off === 1 ? 'Frage hat' : 'Fragen haben'} nicht genau ${s.answers} Antworten.`);
+      if (off) warnings.push(tr('{0} {1} nicht genau {2} Antworten.', off, off === 1 ? tr('Frage hat##1') : tr('Fragen haben##n'), s.answers));
     }
-    return { result: { kind, title: titleOf(o), questions, description }, summary: `${questions.length} ${questions.length === 1 ? 'Frage' : 'Fragen'} erkannt`, warnings };
+    return { result: { kind, title: titleOf(o), questions, description }, summary: `${questions.length} ${questions.length === 1 ? tr('Frage##1') : tr('Fragen##n')} erkannt`, warnings };
   }
 
   if (kind === 'chart') {
@@ -868,11 +870,11 @@ function parseRaw(answer: string, s: AiSettings): Parsed {
     });
     const chart = parseChart({ ...o, chart: str(pick(o, 'chart', 'type', 'typ')).toLowerCase(), points: pts });
     chart.points = chart.points.filter((p) => p.label.trim() || p.value !== 0);
-    if (!chart.points.length) throw new Error('Keine Datenpunkte gefunden. Steht in der Antwort eine Liste "points" mit "label" und "value"?');
-    if (s.chartType !== 'auto' && chart.chart !== s.chartType) warnings.push('Die KI hat einen anderen Diagrammtyp gewählt – du kannst ihn im Editor ändern.');
-    if (/beispiel/i.test(chart.title)) warnings.push('Die KI hat Beispielwerte verwendet (keine echten Daten).');
-    if (s.count != null && chart.points.length !== s.count) warnings.push(`Du wolltest ${s.count} Datenpunkte, die KI hat ${chart.points.length} geliefert (evtl. gibt es nicht mehr echte Werte).`);
-    return { result: { kind, title: chart.title, chart, description }, summary: `Diagramm mit ${chart.points.length} ${chart.points.length === 1 ? 'Wert' : 'Werten'} erkannt`, warnings };
+    if (!chart.points.length) throw new Error(tr('Keine Datenpunkte gefunden. Steht in der Antwort eine Liste "points" mit "label" und "value"?'));
+    if (s.chartType !== 'auto' && chart.chart !== s.chartType) warnings.push(tr('Die KI hat einen anderen Diagrammtyp gewählt – du kannst ihn im Editor ändern.'));
+    if (/beispiel/i.test(chart.title)) warnings.push(tr('Die KI hat Beispielwerte verwendet (keine echten Daten).'));
+    if (s.count != null && chart.points.length !== s.count) warnings.push(tr('Du wolltest {0} Datenpunkte, die KI hat {1} geliefert (evtl. gibt es nicht mehr echte Werte).', s.count, chart.points.length));
+    return { result: { kind, title: chart.title, chart, description }, summary: tr('Diagramm mit {0} {1} erkannt', chart.points.length, chart.points.length === 1 ? tr('Wert##1') : tr('Werten##n')), warnings };
   }
 
   if (kind === 'gaps') {
@@ -880,21 +882,21 @@ function parseRaw(answer: string, s: AiSettings): Parsed {
     const distractorsRaw = listOf(o, 'distractors', 'ablenkwörter', 'ablenkwoerter').map((d) => str(d).trim()).filter(Boolean);
     const doc = parseGapsDoc({ text: rawText, distractors: distractorsRaw, mode: 'drag', typos: true });
     const gaps = gapsOf(doc.text);
-    if (!doc.text.trim()) throw new Error('Kein Text gefunden. Steht in der Antwort ein Feld "text" mit dem Lückentext?');
-    if (!gaps.length) throw new Error('Im Text sind keine Lücken markiert. Die Lücken müssen in doppelten eckigen Klammern stehen, z. B. [[Mitose]].');
+    if (!doc.text.trim()) throw new Error(tr('Kein Text gefunden. Steht in der Antwort ein Feld "text" mit dem Lückentext?'));
+    if (!gaps.length) throw new Error(tr('Im Text sind keine Lücken markiert. Die Lücken müssen in doppelten eckigen Klammern stehen, z. B. [[Mitose]].'));
     // Ablenkwörter, die eigentlich eine richtige Lösung sind, wären unfair
     const answers = new Set(gaps.flatMap((g) => g.answers.map((a) => a.toLowerCase())));
     const clash = doc.distractors.filter((d) => answers.has(d.toLowerCase()));
     if (clash.length) {
       doc.distractors = doc.distractors.filter((d) => !answers.has(d.toLowerCase()));
-      warnings.push(`${clash.length} Ablenkwort${clash.length === 1 ? ' war' : 'wörter waren'} eine richtige Lösung und wurde${clash.length === 1 ? '' : 'n'} entfernt.`);
+      warnings.push(clash.length === 1 ? tr('Ein Ablenkwort war eine richtige Lösung und wurde entfernt.') : tr('{0} Ablenkwörter waren richtige Lösungen und wurden entfernt.', clash.length));
     }
-    if (!doc.distractors.length) warnings.push('Die KI hat keine Ablenkwörter geliefert – du kannst im Editor welche ergänzen.');
-    const cw = s.count != null ? countWarning(gaps.length, s.count, 'Lücke', 'Lücken', true) : null;
+    if (!doc.distractors.length) warnings.push(tr('Die KI hat keine Ablenkwörter geliefert – du kannst im Editor welche ergänzen.'));
+    const cw = s.count != null ? countWarning(gaps.length, s.count, tr('Lücke##1'), tr('Lücken##n'), true) : null;
     if (cw) warnings.push(cw);
     return {
       result: { kind, title: titleOf(o), doc, description },
-      summary: `Lückentext mit ${gaps.length} ${gaps.length === 1 ? 'Lücke' : 'Lücken'} und ${doc.distractors.length} Ablenkwörtern erkannt`,
+      summary: tr('Lückentext mit {0} {1} und {2} Ablenkwörtern erkannt', gaps.length, gaps.length === 1 ? tr('Lücke##1') : tr('Lücken##n'), doc.distractors.length),
       warnings,
     };
   }
@@ -905,10 +907,10 @@ function parseRaw(answer: string, s: AiSettings): Parsed {
   );
   const wheel = parseWheel({ ...o, entries });
   wheel.entries = wheel.entries.filter((e) => e.label.trim());
-  if (!wheel.entries.length) throw new Error('Keine Einträge gefunden. Steht in der Antwort eine Liste "entries" mit "label"?');
+  if (!wheel.entries.length) throw new Error(tr('Keine Einträge gefunden. Steht in der Antwort eine Liste "entries" mit "label"?'));
   const long = wheel.entries.filter((e) => e.label.length > 40).length;
-  if (long) warnings.push(`${long} ${long === 1 ? 'Eintrag ist' : 'Einträge sind'} recht lang und passen evtl. schlecht ins Rad.`);
-  const cw = s.count != null ? countWarning(wheel.entries.length, s.count, 'Eintrag', 'Einträge', true) : null;
+  if (long) warnings.push(tr('{0} {1} recht lang und passen evtl. schlecht ins Rad.', long, long === 1 ? tr('Eintrag ist##1') : tr('Einträge sind##n')));
+  const cw = s.count != null ? countWarning(wheel.entries.length, s.count, tr('Eintrag##1'), tr('Einträge##n'), true) : null;
   if (cw) warnings.push(cw);
-  return { result: { kind, title: wheel.title, wheel, description }, summary: `${wheel.entries.length} ${wheel.entries.length === 1 ? 'Eintrag' : 'Einträge'} erkannt`, warnings };
+  return { result: { kind, title: wheel.title, wheel, description }, summary: `${wheel.entries.length} ${wheel.entries.length === 1 ? tr('Eintrag##1') : tr('Einträge##n')} erkannt`, warnings };
 }

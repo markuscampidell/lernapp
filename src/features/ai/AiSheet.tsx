@@ -11,6 +11,7 @@ import { downloadBlob, fullName, isTouchDevice } from '../../lib/files';
 import { CHART_TYPES } from '../charts/chart';
 import { attachmentsOf, prepareMaterial, routeGuess, type Material } from './materials';
 import { buildPrompt, DEFAULT_SETTINGS, kindInfo, KINDS, parseAnswer, type AiKind, type AiResult, type AiSettings, type Parsed } from './recipes';
+import { LOCALE, tr } from '../../i18n';
 
 // Eingaben überleben das Wechseln zur KI-App (auf Handys wird die App dabei manchmal neu geladen).
 // Ein unfertiger Entwurf gilt nur ein paar Stunden; nach „Im Editor öffnen“ wird er geleert.
@@ -117,7 +118,7 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
       if (mats.has(f.id)) continue;
       setMats((m) => new Map(m).set(f.id, { file: f, status: 'loading', route: routeGuess(f).route }));
       prepareMaterial(f)
-        .catch((): Material => ({ file: f, status: 'error', route: 'skip', note: 'Konnte nicht gelesen werden' }))
+        .catch((): Material => ({ file: f, status: 'error', route: 'skip', note: tr('Konnte nicht gelesen werden') }))
         .then((m) => alive && setMats((old) => new Map(old).set(f.id, m)));
     }
     return () => {
@@ -151,7 +152,7 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
     try {
       return { ok: parseAnswer(answer, s) };
     } catch (e) {
-      return { err: e instanceof Error ? e.message : 'Die Antwort konnte nicht gelesen werden.' };
+      return { err: e instanceof Error ? e.message : tr('Die Antwort konnte nicht gelesen werden.') };
     }
   }, [answer, s]);
 
@@ -164,7 +165,7 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
   const copyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      flash('Prompt kopiert – jetzt in der KI einfügen.');
+      flash(tr('Prompt kopiert – jetzt in der KI einfügen.'));
     } catch {
       // Ältere Browser: über ein unsichtbares Textfeld kopieren
       const ta = document.createElement('textarea');
@@ -175,10 +176,10 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
       ta.select();
       const ok = document.execCommand('copy');
       ta.remove();
-      if (ok) flash('Prompt kopiert – jetzt in der KI einfügen.');
+      if (ok) flash(tr('Prompt kopiert – jetzt in der KI einfügen.'));
       else {
         setShowPrompt(true);
-        setActionErr('Kopieren hat nicht geklappt. Öffne unten „Prompt ansehen“, markiere alles und kopiere es selbst.');
+        setActionErr(tr('Kopieren hat nicht geklappt. Öffne unten „Prompt ansehen“, markiere alles und kopiere es selbst.'));
       }
     }
   };
@@ -194,10 +195,10 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
   })();
   const shareFiles = async () => {
     try {
-      await navigator.share({ files: fileList, title: 'Materialien für die KI' });
+      await navigator.share({ files: fileList, title: tr('Materialien für die KI') });
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
-      setActionErr('Teilen hat nicht geklappt – lade die Dateien stattdessen herunter.');
+      setActionErr(tr('Teilen hat nicht geklappt – lade die Dateien stattdessen herunter.'));
     }
   };
   // Handy: Prompt und Dateien in einem Rutsch teilen. Nicht jede KI-App übernimmt dabei den Text –
@@ -218,13 +219,13 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
       flash(
         onClipboard
           ? withText
-            ? 'Geteilt. Steht der Prompt in der KI nicht im Eingabefeld? Er ist schon kopiert – lange tippen → „Einfügen“.'
-            : 'Dateien geteilt. Der Prompt ist zu lang zum Mitschicken und liegt in der Zwischenablage – in der KI lange tippen → „Einfügen“.'
-          : 'Geteilt. Falls der Prompt fehlt: „Prompt kopieren“ und in der KI einfügen.',
+            ? tr('Geteilt. Steht der Prompt in der KI nicht im Eingabefeld? Er ist schon kopiert – lange tippen → „Einfügen“.')
+            : tr('Dateien geteilt. Der Prompt ist zu lang zum Mitschicken und liegt in der Zwischenablage – in der KI lange tippen → „Einfügen“.')
+          : tr('Geteilt. Falls der Prompt fehlt: „Prompt kopieren“ und in der KI einfügen.'),
       );
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
-      setActionErr('Teilen hat nicht geklappt – nimm „Prompt kopieren“ und „Dateien herunterladen“.');
+      setActionErr(tr('Teilen hat nicht geklappt – nimm „Prompt kopieren“ und „Dateien herunterladen“.'));
     }
   };
   const downloadFiles = async () => {
@@ -232,7 +233,7 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
       downloadBlob(f, f.name);
       await new Promise((r) => window.setTimeout(r, 450));
     }
-    flash(fileList.length === 1 ? 'Datei heruntergeladen.' : `${fileList.length} Dateien heruntergeladen.`);
+    flash(fileList.length === 1 ? tr('Datei heruntergeladen.') : tr('{0} Dateien heruntergeladen.', fileList.length));
   };
   const canSharePrompt = isTouchDevice && typeof navigator.share === 'function' && prompt.length < 60_000;
 
@@ -256,14 +257,14 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
       setCopiedFile(f.name);
       setActionErr(null);
     } catch {
-      setActionErr('Das Bild konnte nicht kopiert werden – lade es stattdessen herunter.');
+      setActionErr(tr('Das Bild konnte nicht kopiert werden – lade es stattdessen herunter.'));
     }
   };
   const sharePrompt = async () => {
     try {
       await navigator.share({ text: prompt });
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) setActionErr('Teilen hat nicht geklappt – nimm „Prompt kopieren“.');
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setActionErr(tr('Teilen hat nicht geklappt – nimm „Prompt kopieren“.'));
     }
   };
 
@@ -271,13 +272,13 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
   const pasteAnswer = async () => {
     try {
       const t = await navigator.clipboard.readText();
-      if (!t.trim()) setActionErr('Die Zwischenablage ist leer. Kopiere zuerst die Antwort der KI.');
+      if (!t.trim()) setActionErr(tr('Die Zwischenablage ist leer. Kopiere zuerst die Antwort der KI.'));
       else {
         setAnswer(t);
         setActionErr(null);
       }
     } catch {
-      setActionErr('Die App darf die Zwischenablage nicht lesen. Tippe lange ins Feld unten und wähle „Einfügen“.');
+      setActionErr(tr('Die App darf die Zwischenablage nicht lesen. Tippe lange ins Feld unten und wähle „Einfügen“.'));
     }
   };
 
@@ -303,11 +304,11 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
 
   return (
     <Sheet
-      title="Mit KI erstellen"
+      title={tr('Mit KI erstellen')}
       onClose={onClose}
       footer={
         <button className="btn primary grow" disabled={!ok} onClick={() => ok && openResult(ok.result)}>
-          {ok ? `${info.label} im Editor öffnen` : 'Erst die Antwort der KI einfügen'}
+          {ok ? tr('{0} im Editor öffnen', info.label) : tr('Erst die Antwort der KI einfügen')}
         </button>
       }
     >
@@ -315,23 +316,22 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
         <div className="notice info ai-intro">
           <Icon name="sparkle" size={18} />
           <span className="grow">
-            Die App schreibt einen genauen Auftrag („Prompt“) für eine KI wie ChatGPT, Claude oder Gemini. Du gibst ihn dort ein, kopierst die Antwort
-            zurück – und die App macht daraus fertige Karteikarten, ein Quiz usw. Du brauchst nur Zugang zu irgendeiner KI, kein extra Konto.
+            {tr('Die App schreibt einen genauen Auftrag („Prompt“) für eine KI wie ChatGPT, Claude oder Gemini. Du gibst ihn dort ein, kopierst die Antwort zurück – und die App macht daraus fertige Karteikarten, ein Quiz usw. Du brauchst nur Zugang zu irgendeiner KI, kein extra Konto.')}
           </span>
         </div>
         {restored && (
           <p className="muted small">
-            Deine letzten Eingaben wurden wiederhergestellt.{' '}
+            {tr('Deine letzten Eingaben wurden wiederhergestellt.')}{' '}
             <button className="link" onClick={reset}>
-              Neu beginnen
+              {tr('Neu beginnen')}
             </button>
           </p>
         )}
 
-        <Part title="Was soll erstellt werden?">
+        <Part title={tr('Was soll erstellt werden?')}>
           {cleared && (
             <p className="notice info">
-              <span className="grow">Neue Art gewählt – Wunsch, Materialien und die eingefügte Antwort wurden geleert.</span>
+              <span className="grow">{tr('Neue Art gewählt – Wunsch, Materialien und die eingefügte Antwort wurden geleert.')}</span>
               <button className="link" onClick={() => setCleared(false)}>
                 OK
               </button>
@@ -356,43 +356,39 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
           </div>
         </Part>
 
-                <Part title="Woher soll die KI ihr Wissen nehmen?">
+                <Part title={tr('Woher soll die KI ihr Wissen nehmen?')}>
           <Seg
             value={s.source}
             onChange={(v) => set({ source: v })}
             options={[
-              { id: 'materials', label: 'Nur aus meinen Unterlagen' },
-              { id: 'open', label: 'Darf auch selbst suchen' },
+              { id: 'materials', label: tr('Nur aus meinen Unterlagen') },
+              { id: 'open', label: tr('Darf auch selbst suchen') },
             ]}
           />
           <p className="muted small">
             {s.source === 'materials'
-              ? 'Die KI verwendet ausschließlich, was in deinen Materialien steht – kein eigenes Wissen, keine Internetsuche.'
-              : 'Deine Materialien (falls du welche wählst) sind die Grundlage. Die KI darf aber ihr eigenes Wissen nutzen und – wenn sie kann – im Internet suchen.'}
+              ? tr('Die KI verwendet ausschließlich, was in deinen Materialien steht – kein eigenes Wissen, keine Internetsuche.')
+              : tr('Deine Materialien (falls du welche wählst) sind die Grundlage. Die KI darf aber ihr eigenes Wissen nutzen und – wenn sie kann – im Internet suchen.')}
           </p>
         </Part>
 
-<Part title="Materialien" hint={s.source === 'materials' ? '(Pflicht)' : '(optional)'}>
+<Part title={tr('Materialien')} hint={s.source === 'materials' ? tr('(Pflicht)') : tr('(optional)')}>
           <p className="muted small">
-            Wähle Dateien aus deinen Ordnern, z. B. Skript, Mitschrift, Folien oder Fotos von deinen Notizen.
+            {tr('Wähle Dateien aus deinen Ordnern, z. B. Skript, Mitschrift, Folien oder Fotos von deinen Notizen.')}
           </p>
           <details className="ai-legend-box">
-            <summary className="muted small">Wie gibt die App die Dateien an die KI?</summary>
+            <summary className="muted small">{tr('Wie gibt die App die Dateien an die KI?')}</summary>
             <ul className="ai-legend muted small">
               <li>
-                <span className="chip ai-route text">Im Prompt</span> Text-Dokumente, Notizen, Karteikarten, PDFs mit Text, Word und PowerPoint: Der Text
-                wird ausgelesen und steht direkt im Prompt. Bilder darin (z. B. Fotos in einem Text-Dokument oder auf Folien) werden herausgelöst und
-                direkt an die KI gegeben – im Text steht dann, wo sie hingehören.
+                <span className="chip ai-route text">{tr('Im Prompt')}</span>{' '}{tr('Text-Dokumente, Notizen, Karteikarten, PDFs mit Text, Word und PowerPoint: Der Text wird ausgelesen und steht direkt im Prompt. Bilder darin (z. B. Fotos in einem Text-Dokument oder auf Folien) werden herausgelöst und direkt an die KI gegeben – im Text steht dann, wo sie hingehören.')}
               </li>
               <li>
-                <span className="chip ai-route file">Direkt an die KI</span> Fotos, Bilder und eingescannte PDFs kann die App nicht lesen – die gibst du der
-                KI selbst mit (unten bei „An die KI geben“). KIs wie ChatGPT können Bilder und Handschrift lesen. Bei PDFs mit Text kannst du die Datei
-                zusätzlich anhängen, damit die KI auch Zeichnungen darin sieht.
+                <span className="chip ai-route file">{tr('Direkt an die KI')}</span>{' '}{tr('Fotos, Bilder und eingescannte PDFs kann die App nicht lesen – die gibst du der KI selbst mit (unten bei „An die KI geben“). KIs wie ChatGPT können Bilder und Handschrift lesen. Bei PDFs mit Text kannst du die Datei zusätzlich anhängen, damit die KI auch Zeichnungen darin sieht.')}
               </li>
             </ul>
           </details>
           <button className="btn ghost" onClick={() => setPicking(true)}>
-            <Icon name="folder" size={18} /> {ids.length ? 'Auswahl ändern' : 'Materialien auswählen'}
+            <Icon name="folder" size={18} /> {ids.length ? tr('Auswahl ändern') : tr('Materialien auswählen')}
           </button>
           {selected.length > 0 && (
             <ul className="list ai-mats">
@@ -406,10 +402,10 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
                       <strong className="ellipsis">{fullName(f)}</strong>
                       <span className="small">
                         <span className={`chip ai-route ${route}`}>
-                          {route === 'loading' ? 'Wird gelesen …' : route === 'text' ? 'Im Prompt' : route === 'file' ? 'Direkt an die KI' : 'Wird nicht verwendet'}
+                          {route === 'loading' ? tr('Wird gelesen …') : route === 'text' ? tr('Im Prompt') : route === 'file' ? tr('Direkt an die KI') : tr('Wird nicht verwendet')}
                         </span>{' '}
-                        {m?.images?.length ? <span className="chip ai-route file">+ {m.images.length} {m.images.length === 1 ? 'Bild' : 'Bilder'} direkt an die KI</span> : null}
-                        {m?.note && <span className="muted">{m.note.replace(/ · \d+ Bild(er)? direkt an die KI.*$/, '')}</span>}
+                        {m?.images?.length ? <span className="chip ai-route file">{tr('+ {0} {1} direkt an die KI', m.images.length, m.images.length === 1 ? tr('Bild##1') : tr('Bilder##n'))}</span> : null}
+                        {m?.note && <span className="muted">{(m.images?.length ? m.note.split(' · ')[0] : m.note)}</span>}
                       </span>
                       {m?.original && (
                         <label className="ai-attach">
@@ -425,11 +421,11 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
                               })
                             }
                           />
-                          <span className="small">PDF zusätzlich anhängen – damit die KI auch Zeichnungen und Bilder darin sieht</span>
+                          <span className="small">{tr('PDF zusätzlich anhängen – damit die KI auch Zeichnungen und Bilder darin sieht')}</span>
                         </label>
                       )}
                     </div>
-                    <button className="icon-btn" aria-label={`„${fullName(f)}“ entfernen`} onClick={() => setIds((x) => x.filter((id) => id !== f.id))}>
+                    <button className="icon-btn" aria-label={tr('„{0}“ entfernen', fullName(f))} onClick={() => setIds((x) => x.filter((id) => id !== f.id))}>
                       <Icon name="close" size={18} />
                     </button>
                   </li>
@@ -437,12 +433,12 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
               })}
             </ul>
           )}
-          {ids.length > selected.length && <p className="muted small">{ids.length - selected.length} ausgewählte Dateien gibt es nicht mehr.</p>}
+          {ids.length > selected.length && <p className="muted small">{tr('{0} ausgewählte Dateien gibt es nicht mehr.', ids.length - selected.length)}</p>}
         </Part>
 
         <Part
-          title={hasMaterials ? 'Was soll mit deinen Unterlagen passieren? Hast du besondere Wünsche?' : 'Worum soll es gehen? Hast du besondere Wünsche?'}
-          hint={s.source === 'open' && !hasMaterials ? '(Pflicht)' : '(optional)'}
+          title={hasMaterials ? tr('Was soll mit deinen Unterlagen passieren? Hast du besondere Wünsche?') : tr('Worum soll es gehen? Hast du besondere Wünsche?')}
+          hint={s.source === 'open' && !hasMaterials ? tr('(Pflicht)') : tr('(optional)')}
         >
           <textarea
             rows={4}
@@ -451,23 +447,23 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
             maxLength={3000}
             placeholder={
               hasMaterials
-                ? 'z. B. „Nur Kapitel 3“, „Frag besonders die Beweise ab“, „So schwer wie in der Prüfung“, „Mit Beispielen aus der Physik“'
-                : 'z. B. „Ableitungsregeln aus Analysis 1, mit vielen Beispielen“'
+                ? tr('z. B. „Nur Kapitel 3“, „Frag besonders die Beweise ab“, „So schwer wie in der Prüfung“, „Mit Beispielen aus der Physik“')
+                : tr('z. B. „Ableitungsregeln aus Analysis 1, mit vielen Beispielen“')
             }
           />
-          <p className="muted small">Die KI nimmt das als wichtigsten Teil des Auftrags. {hasMaterials ? 'Leer lassen = sie verarbeitet die Materialien vollständig.' : ''}</p>
+          <p className="muted small">{tr('Die KI nimmt das als wichtigsten Teil des Auftrags. {0}', hasMaterials ? tr('Leer lassen = sie verarbeitet die Materialien vollständig.') : '')}</p>
         </Part>
 
-        <Part title="Einstellungen">
+        <Part title={tr('Einstellungen')}>
           {info.count && (
             <div className="field">
               <div className="field-label">
                 <span>{info.count.label}</span>
                 {s.count == null ? (
-                  <span className="muted small">optional</span>
+                  <span className="muted small">{tr('optional')}</span>
                 ) : (
                   <button type="button" className="link small" onClick={() => set({ count: null })}>
-                    KI entscheiden lassen
+                    {tr('KI entscheiden lassen')}
                   </button>
                 )}
               </div>
@@ -477,14 +473,14 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
                 min={info.count.min}
                 max={info.count.max}
                 value={s.count ?? ''}
-                placeholder="KI entscheidet"
+                placeholder={tr('KI entscheidet')}
                 onChange={(e) => set({ count: e.target.value === '' ? null : Number(e.target.value) })}
                 onBlur={() => s.count != null && set({ count: Math.max(info.count!.min, Math.min(info.count!.max, Math.round(s.count) || info.count!.min)) })}
               />
               <p className="muted small">
                 {s.count == null
-                  ? `Leer lassen = die KI wählt eine sinnvolle Anzahl. Trägst du eine Zahl ein (${info.count.min}–${info.count.max}), hält sie sich genau daran.`
-                  : `Die KI liefert genau ${s.count}.`}
+                  ? tr('Leer lassen = die KI wählt eine sinnvolle Anzahl. Trägst du eine Zahl ein ({0}–{1}), hält sie sich genau daran.', info.count.min, info.count.max)
+                  : tr('Die KI liefert genau {0}.', s.count)}
               </p>
             </div>
           )}
@@ -492,36 +488,37 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
           {s.kind === 'cards' && (
             <div className="field">
               <div className="field-label">
-                <span>Art der Karten</span>
+                <span>{tr('Art der Karten')}</span>
               </div>
               <Seg
                 value={s.cardStyle}
                 onChange={(v) => set({ cardStyle: v })}
                 options={[
-                  { id: 'mixed', label: 'Gemischt' },
-                  { id: 'term', label: 'Begriff → Erklärung' },
-                  { id: 'question', label: 'Frage → Antwort' },
+                  { id: 'mixed', label: tr('Gemischt') },
+                  { id: 'term', label: tr('Begriff → Erklärung') },
+                  { id: 'question', label: tr('Frage → Antwort') },
                 ]}
               />
             </div>
           )}
 
           {s.kind === 'quiz' && (
+            
             <>
               <div className="field">
                 <div className="field-label">
-                  <span>Antworten pro Frage</span>
+                  <span>{tr('Antworten pro Frage')}</span>
                 </div>
                 <Seg
                   value={s.answers ?? 0}
                   onChange={(v) => set({ answers: v || null })}
-                  options={[{ id: 0, label: 'KI entscheidet' }, ...[3, 4, 5].map((n) => ({ id: n, label: String(n) }))]}
+                  options={[{ id: 0, label: tr('KI entscheidet') }, ...[3, 4, 5].map((n) => ({ id: n, label: String(n) }))]}
                 />
               </div>
               <div className="input-row">
                 <span className="grow">
-                  Mehrere richtige Antworten erlaubt
-                  <span className="muted small block">Sonst ist immer genau eine Antwort richtig.</span>
+                  {tr('Mehrere richtige Antworten erlaubt')}
+                  <span className="muted small block">{tr('Sonst ist immer genau eine Antwort richtig.')}</span>
                 </span>
                 <input type="checkbox" className="switch" checked={s.multi} onChange={(e) => set({ multi: e.target.checked })} />
               </div>
@@ -529,40 +526,41 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
           )}
 
           {s.kind === 'doc' && (
+            
             <>
               <div className="field">
                 <div className="field-label">
-                  <span>Art des Dokuments</span>
+                  <span>{tr('Art des Dokuments')}</span>
                 </div>
                 <Seg
                   value={s.docStyle}
                   onChange={(v) => set({ docStyle: v })}
                   options={[
-                    { id: 'summary', label: 'Zusammenfassung' },
-                    { id: 'sheet', label: 'Lernzettel' },
-                    { id: 'explain', label: 'Erklärung' },
-                    { id: 'outline', label: 'Checkliste' },
+                    { id: 'summary', label: tr('Zusammenfassung') },
+                    { id: 'sheet', label: tr('Lernzettel') },
+                    { id: 'explain', label: tr('Erklärung') },
+                    { id: 'outline', label: tr('Checkliste') },
                   ]}
                 />
               </div>
               <div className="field">
                 <div className="field-label">
-                  <span>Länge</span>
+                  <span>{tr('Länge')}</span>
                 </div>
                 <Seg
                   value={s.length}
                   onChange={(v) => set({ length: v })}
                   options={[
-                    { id: 'short', label: 'Kurz' },
-                    { id: 'medium', label: 'Mittel' },
-                    { id: 'long', label: 'Ausführlich' },
+                    { id: 'short', label: tr('Kurz') },
+                    { id: 'medium', label: tr('Mittel') },
+                    { id: 'long', label: tr('Ausführlich') },
                   ]}
                 />
               </div>
               <div className="input-row">
                 <span className="grow">
-                  Erklärungen für schwierige Stellen
-                  <span className="muted small block">Schwere Begriffe, Vokabeln oder Sätze werden unterstrichen – antippen zeigt die Erklärung.</span>
+                  {tr('Erklärungen für schwierige Stellen')}
+                  <span className="muted small block">{tr('Schwere Begriffe, Vokabeln oder Sätze werden unterstrichen – antippen zeigt die Erklärung.')}</span>
                 </span>
                 <input type="checkbox" className="switch" checked={s.glosses} onChange={(e) => set({ glosses: e.target.checked })} />
               </div>
@@ -570,31 +568,32 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
           )}
 
           {s.kind === 'note' && (
+            
             <>
               <div className="field">
                 <div className="field-label">
-                  <span>Form</span>
+                  <span>{tr('Form')}</span>
                 </div>
                 <Seg
                   value={s.noteStyle}
                   onChange={(v) => set({ noteStyle: v })}
                   options={[
-                    { id: 'bullets', label: 'Stichpunkte' },
-                    { id: 'summary', label: 'Fließtext' },
+                    { id: 'bullets', label: tr('Stichpunkte') },
+                    { id: 'summary', label: tr('Fließtext') },
                   ]}
                 />
               </div>
               <div className="field">
                 <div className="field-label">
-                  <span>Länge</span>
+                  <span>{tr('Länge')}</span>
                 </div>
                 <Seg
                   value={s.length}
                   onChange={(v) => set({ length: v })}
                   options={[
-                    { id: 'short', label: 'Kurz' },
-                    { id: 'medium', label: 'Mittel' },
-                    { id: 'long', label: 'Länger' },
+                    { id: 'short', label: tr('Kurz') },
+                    { id: 'medium', label: tr('Mittel') },
+                    { id: 'long', label: tr('Länger') },
                   ]}
                 />
               </div>
@@ -604,17 +603,17 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
           {s.kind === 'chart' && (
             <div className="field">
               <div className="field-label">
-                <span>Diagrammart</span>
+                <span>{tr('Diagrammart')}</span>
               </div>
-              <Seg value={s.chartType} onChange={(v) => set({ chartType: v })} options={[{ id: 'auto' as const, label: 'Automatisch' }, ...CHART_TYPES]} />
+              <Seg value={s.chartType} onChange={(v) => set({ chartType: v })} options={[{ id: 'auto' as const, label: tr('Automatisch') }, ...CHART_TYPES]} />
             </div>
           )}
 
           {s.kind === 'wheel' && (
             <div className="input-row">
               <span className="grow">
-                Gezogene Einträge herausnehmen
-                <span className="muted small block">Jeder Eintrag kommt erst wieder dran, wenn du das Rad zurücksetzt.</span>
+                {tr('Gezogene Einträge herausnehmen')}
+                <span className="muted small block">{tr('Jeder Eintrag kommt erst wieder dran, wenn du das Rad zurücksetzt.')}</span>
               </span>
               <input type="checkbox" className="switch" checked={s.removePicked} onChange={(e) => set({ removePicked: e.target.checked })} />
             </div>
@@ -622,99 +621,96 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
 
           <div className="field">
             <div className="field-label">
-              <span>Sprache</span>
+              <span>{tr('Sprache')}</span>
             </div>
             <Seg
               value={s.language}
               onChange={(v) => set({ language: v })}
               options={[
-                { id: 'material', label: 'Wie die Materialien' },
-                { id: 'de', label: 'Deutsch' },
-                { id: 'en', label: 'Englisch' },
+                { id: 'material', label: tr('Wie die Materialien') },
+                { id: 'de', label: tr('Deutsch') },
+                { id: 'it', label: tr('Italienisch') },
+                { id: 'en', label: tr('Englisch') },
               ]}
             />
           </div>
 
         </Part>
 
-        <Part title="An die KI geben">
+        <Part title={tr('An die KI geben')}>
           {canShareFiles ? (
+            
             <>
               <ol className="ai-howto">
                 <li>
-                  Tippe auf „Alles an die KI schicken“ und wähle im Teilen-Menü deine KI-App (z. B. ChatGPT, Claude oder Gemini). Der Prompt und{' '}
-                  {attachments.length === 1 ? 'die Datei' : `die ${attachments.length} Dateien`} gehen zusammen hinüber.
+                  {tr('Tippe auf „Alles an die KI schicken“ und wähle im Teilen-Menü deine KI-App (z. B. ChatGPT, Claude oder Gemini). Der Prompt und {0} gehen zusammen hinüber.', attachments.length === 1 ? tr('die Datei') : tr('die {0} Dateien', attachments.length))}
                 </li>
-                <li>Steht der Prompt dort nicht im Eingabefeld? Er ist schon kopiert: lange ins Feld tippen → „Einfügen“. Dann abschicken.</li>
+                <li>{tr('Steht der Prompt dort nicht im Eingabefeld? Er ist schon kopiert: lange ins Feld tippen → „Einfügen“. Dann abschicken.')}</li>
               </ol>
               <p className="muted small">
-                Keine KI-App installiert, sondern die KI im Browser? Dann einzeln: „Prompt kopieren“ und „Dateien herunterladen“ (iPhone: im
-                Teilen-Menü „Bilder sichern“ bzw. „In Dateien sichern“) – und in der KI über das „+“ anhängen.
+                {tr('Keine KI-App installiert, sondern die KI im Browser? Dann einzeln: „Prompt kopieren“ und „Dateien herunterladen“ (iPhone: im Teilen-Menü „Bilder sichern“ bzw. „In Dateien sichern“) – und in der KI über das „+“ anhängen.')}
               </p>
             </>
           ) : (
             <ol className="ai-howto">
-            <li>Tippe auf „Prompt kopieren“.</li>
-            <li>Öffne deine KI (z. B. ChatGPT, Claude oder Gemini) und starte ein neues Gespräch.</li>
+            <li>{tr('Tippe auf „Prompt kopieren“.')}</li>
+            <li>{tr('Öffne deine KI (z. B. ChatGPT, Claude oder Gemini) und starte ein neues Gespräch.')}</li>
             {attachments.length > 0 && (
               <li>
-                Hänge {attachments.length === 1 ? 'die Datei' : `die ${attachments.length} Dateien`} an, die „Direkt an die KI“ gehen (Fotos, Scans und Bilder aus deinen Dokumenten):{' '}
-                {canShareFiles
-                  ? 'Tippe auf „Dateien teilen“ und wähle deine KI-App – oder lade sie herunter und hänge sie in der KI über die Büroklammer bzw. das „+“ an.'
+                {tr('Hänge {0} an, die „Direkt an die KI“ gehen (Fotos, Scans und Bilder aus deinen Dokumenten): {1}', attachments.length === 1 ? tr('die Datei') : tr('die {0} Dateien', attachments.length), canShareFiles
+                  ? tr('Tippe auf „Dateien teilen“ und wähle deine KI-App – oder lade sie herunter und hänge sie in der KI über die Büroklammer bzw. das „+“ an.')
                   : canCopyImages
-                    ? 'Kopiere die Bilder einzeln mit „Kopieren“ (unten) und füge sie in der KI mit Strg+V ein – oder klicke auf „Dateien herunterladen“ und ziehe sie aus dem Download-Ordner ins KI-Fenster (bzw. Büroklammer/„+“).'
-                    : 'Klicke auf „Dateien herunterladen“ und hänge sie in der KI über die Büroklammer bzw. das „+“ an (oder ziehe sie ins KI-Fenster).'}
+                    ? tr('Kopiere die Bilder einzeln mit „Kopieren“ (unten) und füge sie in der KI mit Strg+V ein – oder klicke auf „Dateien herunterladen“ und ziehe sie aus dem Download-Ordner ins KI-Fenster (bzw. Büroklammer/„+“).')
+                    : tr('Klicke auf „Dateien herunterladen“ und hänge sie in der KI über die Büroklammer bzw. das „+“ an (oder ziehe sie ins KI-Fenster).'))}
               </li>
             )}
-            <li>Füge den Prompt ins Eingabefeld der KI ein (lange tippen → „Einfügen“ bzw. Strg+V) und schick ihn ab.</li>
+            <li>{tr('Füge den Prompt ins Eingabefeld der KI ein (lange tippen → „Einfügen“ bzw. Strg+V) und schick ihn ab.')}</li>
             </ol>
           )}
           {needsMaterials && (
             <p className="notice warning">
-              {ids.length ? 'Keine der ausgewählten Dateien kann verwendet werden. ' : ''}„Nur aus meinen Unterlagen“ braucht Materialien – wähle oben mindestens
-              eine Datei aus oder stell auf „Darf auch selbst suchen“.
+              {tr('{0}„Nur aus meinen Unterlagen“ braucht Materialien – wähle oben mindestens eine Datei aus oder stell auf „Darf auch selbst suchen“.', ids.length ? tr('Keine der ausgewählten Dateien kann verwendet werden. ') : '')}
             </p>
           )}
-          {needsWish && <p className="notice warning">Schreib oben, worum es gehen soll – oder wähle Materialien aus.</p>}
-          {loading && <p className="notice info">Materialien werden noch gelesen … warte kurz, bevor du den Prompt kopierst.</p>}
+          {needsWish && <p className="notice warning">{tr('Schreib oben, worum es gehen soll – oder wähle Materialien aus.')}</p>}
+          {loading && <p className="notice info">{tr('Materialien werden noch gelesen … warte kurz, bevor du den Prompt kopierst.')}</p>}
           {prompt.length > HUGE_PROMPT ? (
             <p className="notice critical">
-              Der Prompt ist mit ca. {prompt.length.toLocaleString('de')} Zeichen sehr lang – das schafft kaum eine KI auf einmal. Wähle weniger Dateien
-              oder nur einzelne Kapitel.
+              {tr('Der Prompt ist mit ca. {0} Zeichen sehr lang – das schafft kaum eine KI auf einmal. Wähle weniger Dateien oder nur einzelne Kapitel.', prompt.length.toLocaleString(LOCALE))}
             </p>
           ) : prompt.length > LONG_PROMPT ? (
             <p className="notice warning">
-              Langer Prompt (ca. {prompt.length.toLocaleString('de')} Zeichen). Kostenlose KI-Versionen schaffen das evtl. nicht – dann wähle weniger Dateien.
+              {tr('Langer Prompt (ca. {0} Zeichen). Kostenlose KI-Versionen schaffen das evtl. nicht – dann wähle weniger Dateien.', prompt.length.toLocaleString(LOCALE))}
             </p>
           ) : (
             <p className="muted small">
-              Prompt: ca. {prompt.length.toLocaleString('de')} Zeichen
-              {asText.length > 0 && ` · ${asText.length} ${asText.length === 1 ? 'Datei' : 'Dateien'} als Text`}
-              {attachments.length > 0 && ` · ${attachments.length} ${attachments.length === 1 ? 'Datei' : 'Dateien'} zum Anhängen`}
+              {tr('Prompt: ca. {0} Zeichen', prompt.length.toLocaleString(LOCALE))}
+              {asText.length > 0 && tr(' · {0} {1} als Text', asText.length, asText.length === 1 ? tr('Datei##1') : tr('Dateien##n'))}
+              {attachments.length > 0 && tr(' · {0} {1} zum Anhängen', attachments.length, attachments.length === 1 ? tr('Datei##1') : tr('Dateien##n'))}
             </p>
           )}
           <div className="input-row wrap">
             {attachments.length > 0 && canShareFiles && (
               <button className="btn primary" onClick={shareAll} disabled={loading || !hasSource}>
-                <Icon name="share" size={18} /> Alles an die KI schicken
+                <Icon name="share" size={18} />{' '}{tr('Alles an die KI schicken')}
               </button>
             )}
             <button className={`btn ${attachments.length > 0 && canShareFiles ? 'ghost' : 'primary'}`} onClick={copyPrompt} disabled={loading || !hasSource}>
-              <Icon name="copy" size={18} /> Prompt kopieren
+              <Icon name="copy" size={18} />{' '}{tr('Prompt kopieren')}
             </button>
             {attachments.length > 0 && canShareFiles && (
               <button className="btn ghost" onClick={shareFiles}>
-                <Icon name="share" size={18} /> Nur Dateien teilen
+                <Icon name="share" size={18} />{' '}{tr('Nur Dateien teilen')}
               </button>
             )}
             {attachments.length > 0 && (
               <button className="btn ghost" onClick={downloadFiles}>
-                <Icon name="download" size={18} /> Dateien herunterladen
+                <Icon name="download" size={18} />{' '}{tr('Dateien herunterladen')}
               </button>
             )}
             {canSharePrompt && !loading && hasSource && attachments.length === 0 && (
               <button className="btn ghost" onClick={sharePrompt}>
-                <Icon name="share" size={18} /> Prompt teilen
+                <Icon name="share" size={18} />{' '}{tr('Prompt teilen')}
               </button>
             )}
           </div>
@@ -726,58 +722,56 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
                   <span className="grow ellipsis small">{f.name}</span>
                   {f.type.startsWith('image/') ? (
                     <button className="btn ghost small" onClick={() => copyImage(f)}>
-                      <Icon name={copiedFile === f.name ? 'check' : 'copy'} size={16} /> {copiedFile === f.name ? 'Kopiert' : 'Kopieren'}
+                      <Icon name={copiedFile === f.name ? 'check' : 'copy'} size={16} /> {copiedFile === f.name ? tr('Kopiert') : tr('Kopieren')}
                     </button>
                   ) : (
                     <button className="btn ghost small" onClick={() => downloadBlob(f, f.name)}>
-                      <Icon name="download" size={16} /> Laden
+                      <Icon name="download" size={16} />{' '}{tr('Laden')}
                     </button>
                   )}
                 </li>
               ))}
             </ul>
           )}
-          {canCopyImages && copiedFile && <p className="muted small">„{copiedFile}“ ist kopiert – jetzt in der KI ins Eingabefeld klicken und Strg+V drücken.</p>}
+          {canCopyImages && copiedFile && <p className="muted small">{tr('„{0}“ ist kopiert – jetzt in der KI ins Eingabefeld klicken und Strg+V drücken.', copiedFile)}</p>}
           {attachments.length > 10 && (
             <p className="notice warning">
-              {attachments.length} Dateien zum Anhängen – viele KIs nehmen nur etwa 10 Dateien pro Nachricht. Schick sie notfalls in zwei Nachrichten
-              (zuerst einen Teil der Dateien mit „Hier kommen Materialien, warte noch“, dann den Rest mit dem Prompt) oder wähle weniger aus.
+              {tr('{0} Dateien zum Anhängen – viele KIs nehmen nur etwa 10 Dateien pro Nachricht. Schick sie notfalls in zwei Nachrichten (zuerst einen Teil der Dateien mit „Hier kommen Materialien, warte noch“, dann den Rest mit dem Prompt) oder wähle weniger aus.', attachments.length)}
             </p>
           )}
           {copied && <p className="notice good">{copied}</p>}
           {actionErr && <p className="notice critical">{actionErr}</p>}
           <button className="link small" onClick={() => setShowPrompt((v) => !v)}>
-            {showPrompt ? 'Prompt ausblenden' : 'Prompt ansehen'}
+            {showPrompt ? tr('Prompt ausblenden') : tr('Prompt ansehen')}
           </button>
           {showPrompt && <textarea className="ai-prompt" readOnly rows={12} value={prompt} onFocus={(e) => e.currentTarget.select()} />}
         </Part>
 
-        <Part title="Antwort der KI einfügen">
+        <Part title={tr('Antwort der KI einfügen')}>
           <p className="muted small">
-            Kopiere die Antwort der KI: am einfachsten mit dem „Kopieren“-Knopf direkt am Codeblock (der Kasten mit dem Ergebnis) – oder mit „Kopieren“
-            unter der ganzen Antwort. Beides funktioniert. Füge sie dann hier ein.
+            {tr('Kopiere die Antwort der KI: am einfachsten mit dem „Kopieren“-Knopf direkt am Codeblock (der Kasten mit dem Ergebnis) – oder mit „Kopieren“ unter der ganzen Antwort. Beides funktioniert. Füge sie dann hier ein.')}
           </p>
           {canReadClipboard && (
             <button className="btn ghost" onClick={pasteAnswer}>
-              <Icon name="paste" size={18} /> Aus Zwischenablage einfügen
+              <Icon name="paste" size={18} />{' '}{tr('Aus Zwischenablage einfügen')}
             </button>
           )}
-          <textarea className="ai-answer" rows={6} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Antwort der KI hier einfügen" spellCheck={false} />
+          <textarea className="ai-answer" rows={6} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={tr('Antwort der KI hier einfügen')} spellCheck={false} />
           {answer && (
             <button className="link small" onClick={() => setAnswer('')}>
-              Feld leeren
+              {tr('Feld leeren')}
             </button>
           )}
           {parsed && 'err' in parsed && (
             <div className="notice critical stack">
               <span>{parsed.err}</span>
               <span className="small">
-                Tipp: Schreib der KI „Bitte halte dich genau an das Antwortformat aus meinem Prompt und schick nur den Codeblock.“ und kopiere die neue
-                Antwort.
+                {tr('Tipp: Schreib der KI „Bitte halte dich genau an das Antwortformat aus meinem Prompt und schick nur den Codeblock.“ und kopiere die neue Antwort.')}
               </span>
             </div>
           )}
           {ok && (
+            
             <>
               <p className="notice good">
                 <Icon name="check" size={18} /> {ok.summary}
@@ -790,7 +784,7 @@ export function AiSheet({ folderId, onResult, onClose }: { folderId: string; onR
                 </div>
               )}
               <p className="muted small">
-                Tippe unten auf „Im Editor öffnen“. Dort sind Name und Beschreibung schon ausgefüllt – der Name endet auf „(KI)“, damit man sieht, was von einer KI stammt. Beides kannst du ändern. Prüfe auch den Inhalt – eine KI macht Fehler – und tippe dann auf „Speichern“.
+                {tr('Tippe unten auf „Im Editor öffnen“. Dort sind Name und Beschreibung schon ausgefüllt – der Name endet auf „(KI)“, damit man sieht, was von einer KI stammt. Beides kannst du ändern. Prüfe auch den Inhalt – eine KI macht Fehler – und tippe dann auf „Speichern“.')}
               </p>
             </>
           )}
@@ -836,30 +830,30 @@ function MaterialPicker({ startId, selected, onDone, onClose }: { startId: strin
 
   return (
     <Sheet
-      title="Materialien auswählen"
+      title={tr('Materialien auswählen')}
       onClose={onClose}
       leading={
         current !== null ? (
-          <button className="icon-btn" aria-label="Zurück" onClick={() => setCurrent(inShared ? null : folder?.parentId ?? null)}>
+          <button className="icon-btn" aria-label={tr('Zurück')} onClick={() => setCurrent(inShared ? null : folder?.parentId ?? null)}>
             <Icon name="back" />
           </button>
         ) : undefined
       }
       footer={
         <button className="btn primary grow" onClick={() => onDone(picked)}>
-          Fertig{picked.length ? ` – ${picked.length} ${picked.length === 1 ? 'Datei' : 'Dateien'}` : ''}
+          {tr('Fertig{0}', picked.length ? tr(' – {0} {1}', picked.length, picked.length === 1 ? tr('Datei##1') : tr('Dateien##n')) : '')}
         </button>
       }
     >
       <div className="picker stack">
-        <nav className="crumbs" aria-label="Pfad">
+        <nav className="crumbs" aria-label={tr('Pfad')}>
           <button onClick={() => setCurrent(null)}>
-            <Icon name="home" size={16} /> Ordner
+            <Icon name="home" size={16} />{' '}{tr('Ordner')}
           </button>
           {scope === 'shared' && (
             <span className="crumb">
               <Icon name="chevron" size={14} />
-              <button onClick={() => setCurrent(SHARED_ROOT)}>Geteilt mit dir</button>
+              <button onClick={() => setCurrent(SHARED_ROOT)}>{tr('Geteilt mit dir')}</button>
             </span>
           )}
           {path.map((p) => (
@@ -874,8 +868,8 @@ function MaterialPicker({ startId, selected, onDone, onClose }: { startId: strin
           <button className="btn ghost" onClick={toggleTree}>
             <Icon name={allTreePicked ? 'close' : 'check'} size={18} />
             {allTreePicked
-              ? 'Ganzen Ordner abwählen'
-              : `Ganzen Ordner auswählen (${usableTree.length} ${usableTree.length === 1 ? 'Datei' : 'Dateien'}${usableTree.length > usableHere.length ? ', inkl. Unterordner' : ''})`}
+              ? tr('Ganzen Ordner abwählen')
+              : tr('Ganzen Ordner auswählen ({0} {1}{2})', usableTree.length, usableTree.length === 1 ? tr('Datei##1') : tr('Dateien##n'), usableTree.length > usableHere.length ? tr(', inkl. Unterordner') : '')}
           </button>
         )}
 
@@ -885,8 +879,8 @@ function MaterialPicker({ startId, selected, onDone, onClose }: { startId: strin
               <Icon name="users" size={22} />
             </span>
             <div className="card-main">
-              <strong className="ellipsis">Geteilt mit dir</strong>
-              <span className="muted small ellipsis">{sharedTops.length} geteilt mit dir</span>
+              <strong className="ellipsis">{tr('Geteilt mit dir')}</strong>
+              <span className="muted small ellipsis">{tr('{0} geteilt mit dir', sharedTops.length)}</span>
             </div>
             <Icon name="chevron" />
           </button>
@@ -921,7 +915,7 @@ function MaterialPicker({ startId, selected, onDone, onClose }: { startId: strin
                     <div className="card-main">
                       <strong className="wrap-text">{fullName(f)}</strong>
                       <span className="muted small">
-                        {g.route === 'skip' ? `${g.label} – geht leider nicht` : g.route === 'text' ? `${g.label} – Text kommt in den Prompt` : `${g.label} – direkt an die KI`}
+                        {g.route === 'skip' ? tr('{0} – geht leider nicht', g.label) : g.route === 'text' ? tr('{0} – Text kommt in den Prompt', g.label) : tr('{0} – direkt an die KI', g.label)}
                       </span>
                     </div>
                   </label>
@@ -931,8 +925,8 @@ function MaterialPicker({ startId, selected, onDone, onClose }: { startId: strin
           </ul>
         )}
 
-        {folder && kids.length === 0 && here.length === 0 && <EmptyState title="Leerer Ordner" />}
-        {current === null && kids.length === 0 && <EmptyState title="Noch keine Ordner" />}
+        {folder && kids.length === 0 && here.length === 0 && <EmptyState title={tr('Leerer Ordner')} />}
+        {current === null && kids.length === 0 && <EmptyState title={tr('Noch keine Ordner')} />}
       </div>
     </Sheet>
   );

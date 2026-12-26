@@ -6,6 +6,7 @@ import { pathOf } from '../../domain/tree';
 import { fileKind } from '../../lib/files';
 import { loadBlob } from '../../storage/blobs';
 import { EMBED_LABEL, lastCopied, parseEmbed, type EmbedData, type EmbedKind } from './embeds';
+import { tr } from '../../i18n';
 
 /** Diagramm/Glücksrad in ein Text-Dokument einfügen: zuletzt kopiertes, neues oder eines aus den eigenen Dateien. */
 export function EmbedInsertSheet({ kind, onClose, onNew, onPick }: { kind: EmbedKind; onClose: () => void; onNew: () => void; onPick: (e: EmbedData) => void }) {
@@ -25,17 +26,17 @@ export function EmbedInsertSheet({ kind, onClose, onNew, onPick }: { kind: Embed
     setErr(null);
     try {
       const blob = await loadBlob(blobId);
-      if (!blob) throw new Error(`${label} konnte nicht geladen werden – bist du online?`);
+      if (!blob) throw new Error(tr('{0} konnte nicht geladen werden – bist du online?', label));
       onPick(parseEmbed(kind, await blob.text()));
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
     } finally {
       setBusy(null);
     }
   };
 
   return (
-    <Sheet title={`${label} einfügen`} onClose={onClose}>
+    <Sheet title={tr('{0} einfügen', label)} onClose={onClose}>
       <div className="add-menu">
         {copied && (
           <button className="card card-btn row-card add-option" onClick={() => onPick(copied.embed)}>
@@ -43,7 +44,7 @@ export function EmbedInsertSheet({ kind, onClose, onNew, onPick }: { kind: Embed
               <Icon name="paste" size={22} />
             </span>
             <div className="card-main">
-              <strong>Kopiertes {label} einfügen</strong>
+              <strong>{tr('Kopiertes {0} einfügen', label)}</strong>
               <span className="muted small ellipsis">{copied.text}</span>
             </div>
             <Icon name="chevron" />
@@ -54,12 +55,12 @@ export function EmbedInsertSheet({ kind, onClose, onNew, onPick }: { kind: Embed
             <Icon name="plus" size={22} />
           </span>
           <div className="card-main">
-            <strong>{kind === 'chart' ? 'Neues Diagramm' : 'Neues Glücksrad'}</strong>
-            <span className="muted small">Direkt hier im Dokument erstellen</span>
+            <strong>{kind === 'chart' ? tr('Neues Diagramm') : tr('Neues Glücksrad')}</strong>
+            <span className="muted small">{tr('Direkt hier im Dokument erstellen')}</span>
           </div>
           <Icon name="chevron" />
         </button>
-        {charts.length > 0 && <p className="muted small chart-pick-label">{kind === 'chart' ? 'Aus deinen Diagrammen' : 'Aus deinen Glücksrädern'} (wird als Kopie eingefügt)</p>}
+        {charts.length > 0 && <p className="muted small chart-pick-label">{tr('{0} (wird als Kopie eingefügt)', kind === 'chart' ? tr('Aus deinen Diagrammen') : tr('Aus deinen Glücksrädern'))}</p>}
         {charts.map((f) => (
           <button key={f.id} className="card card-btn row-card add-option" onClick={() => pickFile(f.id, f.blobId)} disabled={!!busy}>
             <span className={`thumb file-thumb kind-${kind}`}>
@@ -67,7 +68,7 @@ export function EmbedInsertSheet({ kind, onClose, onNew, onPick }: { kind: Embed
             </span>
             <div className="card-main">
               <strong className="wrap-text">{f.name}</strong>
-              <span className="muted small ellipsis">{busy === f.id ? 'Lädt …' : pathOf(folders, f.folderId).map((p) => p.name).join(' / ')}</span>
+              <span className="muted small ellipsis">{busy === f.id ? tr('Lädt …') : pathOf(folders, f.folderId).map((p) => p.name).join(' / ')}</span>
             </div>
             <Icon name="chevron" />
           </button>

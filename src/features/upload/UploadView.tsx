@@ -8,6 +8,7 @@ import { DOCUMENT_ACCEPT, isTouchDevice } from '../../lib/files';
 import { FileStager, stage, type StagedFile } from '../../components/FileStager';
 import { FolderPicker } from '../../components/FolderPicker';
 import { FolderThumb } from '../../components/Thumbs';
+import { tr } from '../../i18n';
 
 const LAST_TARGET = 'lernapp/last-upload-folder';
 
@@ -75,7 +76,7 @@ export function UploadView() {
       }
     } catch (e) {
       console.error(e);
-      setErr(folder.shareId && e instanceof Error ? e.message : 'Speichern fehlgeschlagen – evtl. ist der Gerätespeicher voll.');
+      setErr(folder.shareId && e instanceof Error ? e.message : tr('Speichern fehlgeschlagen – evtl. ist der Gerätespeicher voll.'));
       // Bereits Gespeichertes aus der Liste nehmen, damit es beim erneuten Versuch nicht doppelt landet.
       if (saved) setItems((prev) => prev.slice(saved));
     } finally {
@@ -92,7 +93,7 @@ export function UploadView() {
   return (
     <section className="view">
       <header className="view-header">
-        <h1>Hochladen</h1>
+        <h1>{tr('Hochladen')}</h1>
       </header>
 
       <div
@@ -109,22 +110,22 @@ export function UploadView() {
         }}
       >
         <Icon name="upload" size={30} />
-        <p className="empty-title">Dateien von deinem Gerät hinzufügen</p>
-        <p className="muted small">Texte, Bilder, PDFs, Präsentationen, Videos, Audio … – jede Art von Datei.</p>
+        <p className="empty-title">{tr('Dateien von deinem Gerät hinzufügen')}</p>
+        <p className="muted small">{tr('Texte, Bilder, PDFs, Präsentationen, Videos, Audio … – jede Art von Datei.')}</p>
         <div className="input-row center wrap">
           <button className="btn primary" onClick={() => pickInput.current?.click()} disabled={busy}>
-            <Icon name="file" size={18} /> {isTouchDevice ? 'Dateien' : 'Dateien auswählen'}
+            <Icon name="file" size={18} /> {isTouchDevice ? tr('Dateien') : tr('Dateien auswählen')}
           </button>
           <button className="btn ghost" onClick={() => cameraInput.current?.click()} disabled={busy}>
-            <Icon name="camera" size={18} /> Foto aufnehmen
+            <Icon name="camera" size={18} />{' '}{tr('Foto aufnehmen')}
           </button>
           <button className="btn ghost" onClick={() => videoInput.current?.click()} disabled={busy}>
-            <Icon name="video" size={18} /> Video aufnehmen
+            <Icon name="video" size={18} />{' '}{tr('Video aufnehmen')}
           </button>
         </div>
         {isTouchDevice && (
           <button className="link gallery-link" onClick={() => galleryInput.current?.click()} disabled={busy}>
-            Fotos & Videos aus der Galerie
+            {tr('Fotos & Videos aus der Galerie')}
           </button>
         )}
         <input ref={pickInput} type="file" multiple accept={DOCUMENT_ACCEPT} hidden onChange={(e) => (add(e.target.files), (e.target.value = ''))} />
@@ -136,41 +137,43 @@ export function UploadView() {
       {saved && (
         <div className="notice good">
           <span className="grow">
-            {saved.count} Datei{saved.count === 1 ? '' : 'en'} gespeichert.
+            {tr('{0} {1} gespeichert.', saved.count, saved.count === 1 ? tr('Datei##1') : tr('Dateien##n'))}
           </span>
           <button className="link" onClick={() => openFolder(saved.folderId)}>
-            Ordner öffnen
+            {tr('Ordner öffnen')}
           </button>
         </div>
       )}
 
       {items.length > 0 && (
+        
         <>
           <div className="section-title">
             <h3>
-              {items.length} Datei{items.length === 1 ? '' : 'en'} ausgewählt
-              {inboxIds.length > 0 && <span className="muted small"> · per Teilen empfangen</span>}
+              {tr('{0} {1} ausgewählt', items.length, items.length === 1 ? tr('Datei##1') : tr('Dateien##n'))}
+              {inboxIds.length > 0 && <span className="muted small">{' '}{tr('· per Teilen empfangen')}</span>}
             </h3>
             <button className="link" onClick={clear} disabled={busy}>
-              Alle entfernen
+              {tr('Alle entfernen')}
             </button>
           </div>
           <FileStager items={items} onChange={setItems} disabled={busy} />
 
-          <h3 className="section-title">Zielordner</h3>
+          <h3 className="section-title">{tr('Zielordner')}</h3>
           <button className="card card-btn row-card" onClick={() => setPicking(true)} disabled={busy}>
             {folder ? <FolderThumb folder={folder} /> : <span className="thumb folder-thumb"><Icon name="folder" size={22} /></span>}
             <div className="card-main">
               {folder ? (
+                
                 <>
                   <strong className="wrap-text">{folder.name}</strong>
                   {folder.parentId && pathOf(folders, folder.parentId).length > 0 && (
                     <span className="muted small wrap-text">{pathOf(folders, folder.parentId).map((p) => p.name).join(' / ')}</span>
                   )}
-                  {folder.shareId && <span className="muted small">Geteilter Ordner</span>}
+                  {folder.shareId && <span className="muted small">{tr('Geteilter Ordner')}</span>}
                 </>
               ) : (
-                <strong>Ordner wählen …</strong>
+                <strong>{tr('Ordner wählen …')}</strong>
               )}
             </div>
             <Icon name="chevron" />
@@ -179,20 +182,20 @@ export function UploadView() {
           {err && <p className="notice critical">{err}</p>}
 
           <button className="btn primary block" disabled={!folder || busy || items.some((i) => !i.name.trim())} onClick={save}>
-            {busy ? `Speichert … ${done}/${items.length}` : folder ? `In „${folder.name}“ speichern` : 'Zuerst einen Ordner wählen'}
+            {busy ? tr('Speichert … {0}/{1}', done, items.length) : folder ? tr('In „{0}“ speichern', folder.name) : tr('Zuerst einen Ordner wählen')}
           </button>
         </>
       )}
 
       {items.length === 0 && !saved && (
         <p className="muted small center-text">
-          Tipp: In der installierten App auf Android kannst du Dateien auch aus anderen Apps über <strong>Teilen → Lernapp</strong> hierher schicken.
+          {tr('Tipp: In der installierten App auf Android kannst du Dateien auch aus anderen Apps über')}{' '}<strong>{tr('Teilen → Lernapp')}</strong>{' '}{tr('hierher schicken.')}
         </p>
       )}
 
       {picking && (
         <FolderPicker
-          title="Zielordner wählen"
+          title={tr('Zielordner wählen')}
           startId={folder?.parentId ?? null}
           onPick={(id) => {
             setTarget(id);

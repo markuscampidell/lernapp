@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import { Sheet } from './Sheet';
+import { tr } from '../i18n';
 
 /** Ausschnitt eines Bildes: Zoom (1 = füllt die Fläche gerade aus), Verschiebung der Bildmitte (px, relativ zur Mitte der Fläche), Drehung in 90°-Schritten, Spiegelung. */
 export interface Crop {
@@ -103,7 +104,7 @@ export async function renderCrop(img: HTMLImageElement, c: Crop, out: number, bo
   ctx.rotate((c.rot * Math.PI) / 2);
   ctx.scale(c.flipX ? -1 : 1, c.flipY ? -1 : 1);
   ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
-  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Bild konnte nicht erstellt werden.'))), 'image/jpeg', 0.88));
+  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(tr('Bild konnte nicht erstellt werden.')))), 'image/jpeg', 0.88));
 }
 
 interface CropperProps {
@@ -188,10 +189,10 @@ export function ImageCropper({ img, crop, onChange, round }: CropperProps) {
 
   const tools: [IconName, string, () => Crop][] = img
     ? [
-        ['rotateLeft', '90° nach links drehen', () => rotate(img, crop, -1)],
-        ['rotateRight', '90° nach rechts drehen', () => rotate(img, crop, 1)],
-        ['flipH', 'Waagrecht spiegeln', () => flip(img, crop, true)],
-        ['flipV', 'Senkrecht spiegeln', () => flip(img, crop, false)],
+        ['rotateLeft', tr('90° nach links drehen'), () => rotate(img, crop, -1)],
+        ['rotateRight', tr('90° nach rechts drehen'), () => rotate(img, crop, 1)],
+        ['flipH', tr('Waagrecht spiegeln'), () => flip(img, crop, true)],
+        ['flipV', tr('Senkrecht spiegeln'), () => flip(img, crop, false)],
       ]
     : [];
 
@@ -203,7 +204,7 @@ export function ImageCropper({ img, crop, onChange, round }: CropperProps) {
         style={{ width: box, height: box }}
         tabIndex={0}
         role="application"
-        aria-label="Bildausschnitt – mit den Pfeiltasten verschieben, mit + und − zoomen"
+        aria-label={tr('Bildausschnitt – mit den Pfeiltasten verschieben, mit + und − zoomen')}
         onKeyDown={onKeyDown}
         onPointerDown={(e) => {
           try {
@@ -243,12 +244,12 @@ export function ImageCropper({ img, crop, onChange, round }: CropperProps) {
         ))}
         {img && (
           <button type="button" className="btn ghost small" onClick={() => onChange(NO_CROP)} disabled={JSON.stringify(crop) === JSON.stringify(NO_CROP)}>
-            Zurücksetzen
+            {tr('Zurücksetzen')}
           </button>
         )}
       </div>
       <label className="field img-crop-zoom">
-        <span className="field-label">Größe</span>
+        <span className="field-label">{tr('Größe')}</span>
         <input type="range" min={1} max={MAX_ZOOM} step={0.01} value={crop.zoom} onChange={(e) => img && onChange(zoomAt(img, crop, Number(e.target.value)))} disabled={!img} />
       </label>
     </div>
@@ -272,7 +273,7 @@ interface SheetProps {
 }
 
 /** Blatt zum Zuschneiden eines Bildes (Verschieben, Zoomen, Drehen, Spiegeln). */
-export function ImageCropSheet({ source, initial, title, confirmLabel, out, round, note, onDone, onClose, busyLabel = 'Speichert …' }: SheetProps) {
+export function ImageCropSheet({ source, initial, title, confirmLabel, out, round, note, onDone, onClose, busyLabel = tr('Speichert …') }: SheetProps) {
   const { img, failed } = useImage(source);
   const [crop, setCrop] = useState<Crop>(initial ?? NO_CROP);
   const [busy, setBusy] = useState(false);
@@ -285,7 +286,7 @@ export function ImageCropSheet({ source, initial, title, confirmLabel, out, roun
     try {
       await onDone(await renderCrop(img, crop, out), crop);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
       setBusy(false);
     }
   };
@@ -295,9 +296,10 @@ export function ImageCropSheet({ source, initial, title, confirmLabel, out, roun
       title={title}
       onClose={onClose}
       footer={
+        
         <>
           <button className="btn ghost" onClick={onClose} disabled={busy}>
-            Abbrechen
+            {tr('Abbrechen')}
           </button>
           <button className="btn primary grow" onClick={confirm} disabled={!img || busy}>
             {busy ? busyLabel : confirmLabel}
@@ -306,8 +308,8 @@ export function ImageCropSheet({ source, initial, title, confirmLabel, out, roun
       }
     >
       <ImageCropper img={img} crop={crop} onChange={setCrop} round={round} />
-      <p className="muted small center-text">Ziehen zum Verschieben, mit zwei Fingern oder dem Mausrad zoomen.{note ? ` ${note}` : ''}</p>
-      {failed && <p className="notice critical">Dieses Bild kann nicht gelesen werden.</p>}
+      <p className="muted small center-text">{tr('Ziehen zum Verschieben, mit zwei Fingern oder dem Mausrad zoomen.{0}', note ? ` ${note}` : '')}</p>
+      {failed && <p className="notice critical">{tr('Dieses Bild kann nicht gelesen werden.')}</p>}
       {err && <p className="notice critical">{err}</p>}
     </Sheet>
   );

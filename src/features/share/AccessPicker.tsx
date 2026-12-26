@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import type { Access, FileItem, Folder } from '../../domain/types';
 import { useLibrary } from '../../state/Library';
+import { tr } from '../../i18n';
 
 export const ACCESS_LABEL: Record<Access, string> = {
-  read: 'Nur lesen',
-  edit: 'Lesen und bearbeiten',
-  delete: 'Lesen, bearbeiten und löschen',
+  read: tr('Nur lesen'),
+  edit: tr('Lesen und bearbeiten'),
+  delete: tr('Lesen, bearbeiten und löschen'),
 };
 const FOLDER_LEVELS: Access[] = ['read', 'edit', 'delete'];
 /** Dateien: nur lesen oder bearbeiten – ob andere sie löschen dürfen, regelt der Ordner. */
 const FILE_LEVELS: Access[] = ['read', 'edit'];
 /** Was Mitglieder immer dürfen (unabhängig von der Einstellung). */
-export const MEMBERS_MAY = 'Alle Mitglieder dürfen Neues hinzufügen und ihre eigenen Einträge bearbeiten und löschen.';
+export const MEMBERS_MAY = tr('Alle Mitglieder dürfen Neues hinzufügen und ihre eigenen Einträge bearbeiten und löschen.');
 
 /**
  * Was andere Mitglieder mit einem geteilten Ordner bzw. einer geteilten Datei tun dürfen (in „Personen“).
@@ -38,7 +39,7 @@ export function AccessPicker({ item: given }: { item: Folder | FileItem }) {
   const levels = isFolder ? FOLDER_LEVELS : FILE_LEVELS;
   // Nur wenn der Ordner darüber von derselben Person stammt, übernimmt der Eintrag dessen Einstellung.
   const fromFolder = !top && inheritsFromFolder(item);
-  const hint = top ? '' : fromFolder ? ' (wie der Ordner)' : ' (Standard)';
+  const hint = top ? '' : fromFolder ? tr(' (wie der Ordner)') : tr(' (Standard)');
 
   const pick = async (l: Access) => {
     const next = l === inherited ? null : l;
@@ -49,7 +50,7 @@ export function AccessPicker({ item: given }: { item: Folder | FileItem }) {
     try {
       await setAccess(item, next);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
+      setErr(e instanceof Error ? e.message : tr('Speichern fehlgeschlagen.'));
     } finally {
       setPending(null);
       setBusy(false);
@@ -58,7 +59,7 @@ export function AccessPicker({ item: given }: { item: Folder | FileItem }) {
 
   return (
     <section className="people-group">
-      <h3 className="people-group-title">Mitglieder dürfen</h3>
+      <h3 className="people-group-title">{tr('Mitglieder dürfen')}</h3>
       <div className="access-options" role="radiogroup">
         {levels.map((l) => (
           <button
@@ -90,13 +91,13 @@ export function AccessPicker({ item: given }: { item: Folder | FileItem }) {
 export function AccessNote({ item }: { item: Folder | FileItem }) {
   const { accessOf, othersMayDelete, isRoot } = useLibrary();
   const isFolder = !('folderId' in item);
-  const what = isFolder ? (isRoot(item as Folder) ? 'den Inhalt dieses Ordners' : 'diesen Ordner') : 'diese Datei';
+  const what = isFolder ? (isRoot(item as Folder) ? tr('den Inhalt dieses Ordners') : tr('diesen Ordner')) : tr('diese Datei');
   const a = accessOf(item);
   const text =
-    a === 'read' ? `Du darfst ${what} nur lesen.` : othersMayDelete(item) ? `Du darfst ${what} lesen, bearbeiten und löschen.` : `Du darfst ${what} lesen und bearbeiten.`;
+    a === 'read' ? tr('Du darfst {0} nur lesen.', what) : othersMayDelete(item) ? tr('Du darfst {0} lesen, bearbeiten und löschen.', what) : tr('Du darfst {0} lesen und bearbeiten.', what);
   return (
     <section className="people-group">
-      <h3 className="people-group-title">Deine Rechte</h3>
+      <h3 className="people-group-title">{tr('Deine Rechte')}</h3>
       <p className="muted">{text}</p>
     </section>
   );

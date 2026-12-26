@@ -8,6 +8,7 @@ import { formatSize } from '../../lib/files';
 import { Avatar } from '../../components/Avatar';
 import { AvatarSheet } from './AvatarSheet';
 import { removeAvatar } from '../../cloud/remote';
+import { tr } from '../../i18n';
 
 /** Anmelden/Registrieren – oder, wenn angemeldet, Konto-Infos (Abmelden, Passwort ändern). */
 export function AccountCard({ showAccount = true }: { showAccount?: boolean }) {
@@ -15,11 +16,11 @@ export function AccountCard({ showAccount = true }: { showAccount?: boolean }) {
   if (!auth.enabled) {
     return (
       <div className="notice warning">
-        Teilen ist noch nicht eingerichtet: In <code>src/cloud/supabase.ts</code> fehlen Server-Adresse und Schlüssel.
+        {tr('Teilen ist noch nicht eingerichtet: In')}{' '}<code>src/cloud/supabase.ts</code>{' '}{tr('fehlen Server-Adresse und Schlüssel.')}
       </div>
     );
   }
-  if (!auth.ready) return <p className="muted">Lädt …</p>;
+  if (!auth.ready) return <p className="muted">{tr('Lädt …')}</p>;
   if (auth.user) return showAccount ? <AccountInfo /> : null;
   return <LoginForm />;
 }
@@ -36,13 +37,13 @@ function LoginForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
-    if (mode === 'register' && password !== repeat) return setErr('Die Passwörter stimmen nicht überein.');
+    if (mode === 'register' && password !== repeat) return setErr(tr('Die Passwörter stimmen nicht überein.'));
     setBusy(true);
     try {
       if (mode === 'login') await signIn(username, password);
       else await signUp(username, password);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
     } finally {
       setBusy(false);
     }
@@ -52,14 +53,14 @@ function LoginForm() {
     <form className="card account-form" onSubmit={submit}>
       <div className="segmented" role="tablist">
         <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
-          Anmelden
+          {tr('Anmelden')}
         </button>
         <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>
-          Registrieren
+          {tr('Registrieren')}
         </button>
       </div>
       <label className="field">
-        <span className="field-label">Benutzername</span>
+        <span className="field-label">{tr('Benutzername')}</span>
         <input
           name="username"
           autoComplete="username"
@@ -71,10 +72,10 @@ function LoginForm() {
           maxLength={20}
           required
         />
-        {mode === 'register' && <span className="muted small">3–20 Zeichen: Buchstaben, Ziffern, „-“, „_“</span>}
+        {mode === 'register' && <span className="muted small">{tr('3–20 Zeichen: Buchstaben, Ziffern, „-“, „_“')}</span>}
       </label>
       <label className="field">
-        <span className="field-label">Passwort</span>
+        <span className="field-label">{tr('Passwort')}</span>
         <input
           type="password"
           name="password"
@@ -87,14 +88,14 @@ function LoginForm() {
       </label>
       {mode === 'register' && (
         <label className="field">
-          <span className="field-label">Passwort wiederholen</span>
+          <span className="field-label">{tr('Passwort wiederholen')}</span>
           <input type="password" name="password-repeat" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
-          <span className="muted small">Merk es dir gut – ohne E-Mail-Adresse lässt es sich nicht zurücksetzen.</span>
+          <span className="muted small">{tr('Merk es dir gut – ohne E-Mail-Adresse lässt es sich nicht zurücksetzen.')}</span>
         </label>
       )}
       {err && <p className="notice critical">{err}</p>}
       <button className="btn primary" type="submit" disabled={busy || !username.trim() || !password}>
-        {busy ? 'Bitte warten …' : mode === 'login' ? 'Anmelden' : 'Konto erstellen'}
+        {busy ? tr('Bitte warten …') : mode === 'login' ? tr('Anmelden') : tr('Konto erstellen')}
       </button>
     </form>
   );
@@ -112,12 +113,12 @@ function AccountInfo() {
   const photoInput = useRef<HTMLInputElement>(null);
   const avatarPath = profiles.find((p) => p.id === user!.id)?.avatarPath;
   const dropAvatar = async () => {
-    if (!confirm('Profilbild entfernen?')) return;
+    if (!confirm(tr('Profilbild entfernen?'))) return;
     try {
       await removeAvatar(user!.id, avatarPath);
       await refreshRemote();
     } catch (e) {
-      setStatus({ kind: 'critical', text: e instanceof Error ? e.message : 'Das hat nicht geklappt.' });
+      setStatus({ kind: 'critical', text: e instanceof Error ? e.message : tr('Das hat nicht geklappt.') });
     }
   };
 
@@ -126,11 +127,11 @@ function AccountInfo() {
     setBusy(true);
     try {
       await changePassword(password);
-      setStatus({ kind: 'good', text: 'Passwort geändert.' });
+      setStatus({ kind: 'good', text: tr('Passwort geändert.') });
       setPassword('');
       setChanging(false);
     } catch (e) {
-      setStatus({ kind: 'critical', text: e instanceof Error ? e.message : 'Das hat nicht geklappt.' });
+      setStatus({ kind: 'critical', text: e instanceof Error ? e.message : tr('Das hat nicht geklappt.') });
     } finally {
       setBusy(false);
     }
@@ -143,12 +144,12 @@ function AccountInfo() {
           // Mit Profilbild: Antippen zeigt es groß, die Kamera ändert es.
           <span className="avatar-edit">
             <Avatar id={user!.id} name={user!.username} size="lg" expand />
-            <button className="avatar-edit-badge" onClick={() => photoInput.current?.click()} disabled={!online} aria-label="Profilbild ändern" title="Profilbild ändern">
+            <button className="avatar-edit-badge" onClick={() => photoInput.current?.click()} disabled={!online} aria-label={tr('Profilbild ändern')} title={tr('Profilbild ändern')}>
               <Icon name="camera" size={14} />
             </button>
           </span>
         ) : (
-          <button className="avatar-edit" onClick={() => photoInput.current?.click()} disabled={!online} aria-label="Profilbild hinzufügen" title="Profilbild hinzufügen">
+          <button className="avatar-edit" onClick={() => photoInput.current?.click()} disabled={!online} aria-label={tr('Profilbild hinzufügen')} title={tr('Profilbild hinzufügen')}>
             <Avatar id={user!.id} name={user!.username} size="lg" />
             <span className="avatar-edit-badge" aria-hidden="true">
               <Icon name="camera" size={14} />
@@ -156,15 +157,15 @@ function AccountInfo() {
           </button>
         )}
         <div className="card-main">
-          <span className="muted small">Angemeldet als</span>
+          <span className="muted small">{tr('Angemeldet als')}</span>
           <strong className="ellipsis">{user!.username}</strong>
           <span className="input-row wrap avatar-links">
             <button className="link" onClick={() => photoInput.current?.click()} disabled={!online}>
-              {avatarPath ? 'Profilbild ändern' : 'Profilbild hinzufügen'}
+              {avatarPath ? tr('Profilbild ändern') : tr('Profilbild hinzufügen')}
             </button>
             {avatarPath && (
               <button className="link danger" onClick={dropAvatar} disabled={!online}>
-                Entfernen
+                {tr('Entfernen')}
               </button>
             )}
           </span>
@@ -186,31 +187,31 @@ function AccountInfo() {
         <form className="account-form" onSubmit={save}>
           <input type="text" name="username" autoComplete="username" value={user!.username} readOnly hidden />
           <label className="field">
-            <span className="field-label">Neues Passwort</span>
+            <span className="field-label">{tr('Neues Passwort')}</span>
             <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={MIN_PASSWORD} required />
           </label>
           <div className="input-row">
             <button type="button" className="btn ghost" onClick={() => setChanging(false)}>
-              Abbrechen
+              {tr('Abbrechen')}
             </button>
             <button type="submit" className="btn primary grow" disabled={busy || password.length < MIN_PASSWORD}>
-              Speichern
+              {tr('Speichern')}
             </button>
           </div>
         </form>
       ) : (
         <div className="input-row wrap">
           <button className="btn ghost" onClick={() => (setChanging(true), setStatus(null))}>
-            Passwort ändern
+            {tr('Passwort ändern')}
           </button>
           <button
             className="btn ghost danger"
-            onClick={() => confirm('Abmelden? Geteilte Ordner sind dann auf diesem Gerät nicht mehr sichtbar.') && signOut()}
+            onClick={() => confirm(tr('Abmelden? Geteilte Ordner sind dann auf diesem Gerät nicht mehr sichtbar.')) && signOut()}
           >
-            <Icon name="logout" size={18} /> Abmelden
+            <Icon name="logout" size={18} />{' '}{tr('Abmelden')}
           </button>
           <button className="btn ghost danger" onClick={() => setDeleting(true)}>
-            <Icon name="trash" size={18} /> Konto löschen
+            <Icon name="trash" size={18} />{' '}{tr('Konto löschen')}
           </button>
         </div>
       )}
@@ -234,14 +235,14 @@ function SyncSetting() {
       const localFolders = folders.filter((f) => !f.shareId);
       const size = localFiles.reduce((n, f) => n + (f.size || 0), 0);
       const ok = confirm(
-        `„Meine Ordner“ auf all deinen Geräten haben?\n\n` +
-          `Deine Ordner auf diesem Gerät (${localFolders.length} Ordner, ${localFiles.length} Dateien, ${formatSize(size)}) werden auf den Server hochgeladen ` +
-          `und erscheinen auf jedem Gerät, auf dem du angemeldet bist. Sie bleiben privat, solange du sie nicht mit jemandem teilst.\n\n` +
-          `Grenzen des kostenlosen Servers: höchstens 50 MB pro Datei und etwa 1 GB insgesamt (für alle Konten zusammen). ` +
-          `Neue Dateien kannst du dann nur mit Internetverbindung hinzufügen.`,
+        tr('„Meine Ordner“ auf all deinen Geräten haben?\n\n') +
+          tr('Deine Ordner auf diesem Gerät ({0} Ordner, {1} Dateien, {2}) werden auf den Server hochgeladen ', localFolders.length, localFiles.length, formatSize(size)) +
+          tr('und erscheinen auf jedem Gerät, auf dem du angemeldet bist. Sie bleiben privat, solange du sie nicht mit jemandem teilst.\n\n') +
+          tr('Grenzen des kostenlosen Servers: höchstens 50 MB pro Datei und etwa 1 GB insgesamt (für alle Konten zusammen). ') +
+          tr('Neue Dateien kannst du dann nur mit Internetverbindung hinzufügen.'),
       );
       if (!ok) return;
-    } else if (!confirm('Ausschalten? Neue Ordner bleiben dann nur auf dem Gerät, auf dem du sie erstellst. Bereits hochgeladene Ordner bleiben auf allen Geräten.')) {
+    } else if (!confirm(tr('Ausschalten? Neue Ordner bleiben dann nur auf dem Gerät, auf dem du sie erstellst. Bereits hochgeladene Ordner bleiben auf allen Geräten.'))) {
       return;
     }
     setBusy(true);
@@ -249,7 +250,7 @@ function SyncSetting() {
     try {
       await setSync(on);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
     } finally {
       setBusy(false);
     }
@@ -259,24 +260,24 @@ function SyncSetting() {
     <div className="stack sync-setting">
       <div className="toggle-row">
         <span>
-          „Meine Ordner“ auf allen Geräten
-          <span className="muted small block">Nur du siehst sie.</span>
+          {tr('„Meine Ordner“ auf allen Geräten')}
+          <span className="muted small block">{tr('Nur du siehst sie.')}</span>
         </span>
         <input type="checkbox" className="switch" checked={sync.on} disabled={busy || !online} onChange={(e) => toggle(e.target.checked)} />
       </div>
       {sync.on && sync.busy && <p className="notice info">{sync.busy}</p>}
       {sync.on && !sync.busy && sync.pending > sync.errors.length && (
-        <p className="muted small">{online ? 'Wird gleich hochgeladen …' : 'Offline – wird hochgeladen, sobald du wieder online bist.'}</p>
+        <p className="muted small">{online ? tr('Wird gleich hochgeladen …') : tr('Offline – wird hochgeladen, sobald du wieder online bist.')}</p>
       )}
       {sync.on && sync.errors.length > 0 && (
         <div className="notice warning stack">
           {sync.errors.map((e) => (
             <span key={e.id}>
-              „{e.name}“ konnte nicht hochgeladen werden: {e.message}
+              {tr('„{0}“ konnte nicht hochgeladen werden: {1}', e.name, e.message)}
             </span>
           ))}
           <button className="link" onClick={retrySync}>
-            Erneut versuchen
+            {tr('Erneut versuchen')}
           </button>
         </div>
       )}

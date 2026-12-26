@@ -8,6 +8,7 @@ import { cacheBlob, forgetCached, isRemoteBlob, REMOTE, remotePath } from '../st
 import type { Bundle, FolderInput, NewFileInput } from '../state/bundle';
 import { clean } from '../state/local';
 import { BUCKET, check, friendly, MAX_UPLOAD, SERVER_LIMIT, supabase } from './supabase';
+import { trServer, tr } from '../i18n';
 
 export interface Profile {
   id: string;
@@ -76,7 +77,7 @@ export interface Comment extends CommentMeta {
 }
 
 function sb(): SupabaseClient {
-  if (!supabase) throw new Error('Kein Server eingerichtet.');
+  if (!supabase) throw new Error(tr('Kein Server eingerichtet.'));
   return supabase;
 }
 
@@ -218,7 +219,7 @@ async function fetchCommentMeta(): Promise<CommentMeta[]> {
 }
 
 // ---------- Kommentare ----------
-export const COMMENTS_NOT_READY = 'Kommentare sind auf dem Server noch nicht eingerichtet: Bitte supabase/009_lernstand_kommentare.sql im Supabase „SQL Editor“ ausführen.';
+export const COMMENTS_NOT_READY = tr('Kommentare sind auf dem Server noch nicht eingerichtet: Bitte supabase/009_lernstand_kommentare.sql im Supabase „SQL Editor“ ausführen.');
 // Nur wenn die Tabelle selbst fehlt, auf SQL 009 verweisen – andere Fehler (z. B. aus Triggern) im Klartext zeigen.
 const commentError = (msg: string) =>
   /relation "(public\.)?comments" does not exist|table 'public\.comments' in the schema cache/i.test(msg) ? new Error(COMMENTS_NOT_READY) : new Error(friendly(msg));
@@ -242,7 +243,7 @@ export async function addComment(fileId: string, body: string, parentId: string 
 export async function deleteComment(id: string): Promise<void> {
   const res = await sb().from('comments').delete().eq('id', id).select('id');
   if (res.error) throw commentError(res.error.message);
-  if (!res.data?.length) throw new Error('Dazu hast du keine Berechtigung.');
+  if (!res.data?.length) throw new Error(tr('Dazu hast du keine Berechtigung.'));
 }
 
 // ---------- Dateispeicher ----------
@@ -264,14 +265,14 @@ async function ensureSpace(bytes: number): Promise<void> {
   const free = Math.max(0, SERVER_LIMIT - used);
   if (bytes > free) {
     throw new Error(
-      `Nicht genug Platz auf dem Server: Dafür werden ${formatSize(bytes)} gebraucht, frei sind nur noch ca. ${formatSize(free)} ` +
-        `(von ${formatSize(SERVER_LIMIT)} für alle Konten zusammen).`,
+      tr('Nicht genug Platz auf dem Server: Dafür werden {0} gebraucht, frei sind nur noch ca. {1} ', formatSize(bytes), formatSize(free)) +
+        tr('(von {0} für alle Konten zusammen).', formatSize(SERVER_LIMIT)),
     );
   }
 }
 
 async function upload(shareId: string, blob: Blob, contentType: string): Promise<string> {
-  if (blob.size > MAX_UPLOAD) throw new Error('Datei zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.');
+  if (blob.size > MAX_UPLOAD) throw new Error(tr('Datei zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.'));
   const path = `${shareId}/${newId()}`;
   const { error } = await sb().storage.from(BUCKET).upload(path, blob, { contentType: contentType || 'application/octet-stream', upsert: false });
   if (error) throw new Error(friendly(error.message));
@@ -316,7 +317,7 @@ export async function setInside(shareId: string, folderId: string | null): Promi
   const res = await sb().from('shares').update({ inside: folderId }).eq('id', shareId).select('id');
   if (res.error) {
     if (/inside/.test(res.error.message) && /column|schema/i.test(res.error.message))
-      throw new Error('Der Server ist noch nicht bereit: Bitte supabase/003_verschachtelt.sql im Supabase „SQL Editor“ ausführen.');
+      throw new Error(tr('Der Server ist noch nicht bereit: Bitte supabase/003_verschachtelt.sql im Supabase „SQL Editor“ ausführen.'));
     throw new Error(friendly(res.error.message));
   }
   expectAll(res.data, 1);
@@ -339,7 +340,7 @@ export async function markSeen(folderId: string): Promise<string> {
 
 /** Prüft, dass wirklich alle Zeilen betroffen waren (sonst hat der Server es wegen fehlender Rechte verweigert). */
 function expectAll(rows: unknown, n: number) {
-  if (!Array.isArray(rows) || rows.length < n) throw new Error('Dazu hast du keine Berechtigung (oder der Eintrag wurde inzwischen geändert).');
+  if (!Array.isArray(rows) || rows.length < n) throw new Error(tr('Dazu hast du keine Berechtigung (oder der Eintrag wurde inzwischen geändert).'));
 }
 
 export async function createFolder(shareId: string, parentId: string, input: FolderInput): Promise<Folder> {
@@ -384,7 +385,7 @@ export async function addFiles(shareId: string, folderId: string, input: NewFile
     const split = splitName(it.filename);
     const mime = it.file.type || 'application/octet-stream';
     const name = (it.name ?? '').trim() || split.name;
-    if (it.file.size > MAX_UPLOAD) throw new Error(`„${fullName({ name, ext: split.ext })}“ ist zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.`);
+    if (it.file.size > MAX_UPLOAD) throw new Error(tr('„{0}“ ist zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.', fullName({ name, ext: split.ext })));
     const thumb = kindOf(mime, split.ext) === 'image' ? await makeThumbnail(it.file) : undefined;
     const blob_path = await upload(shareId, it.file, mime);
     const thumb_path = thumb ? await upload(shareId, thumb, 'image/jpeg') : null;
@@ -429,7 +430,7 @@ export async function replaceContent(file: FileItem, blob: Blob, name?: string):
   const res = await sb().from('files').update({ blob_path, size: blob.size, name: name?.trim() || file.name }).eq('id', file.id).select('id');
   if (res.error || !res.data?.length) {
     await removePaths([blob_path]);
-    throw new Error(res.error ? friendly(res.error.message) : 'Dazu hast du keine Berechtigung.');
+    throw new Error(res.error ? friendly(res.error.message) : tr('Dazu hast du keine Berechtigung.'));
   }
   if (isRemoteBlob(file.blobId)) await removePaths([remotePath(file.blobId)]);
 }
@@ -490,7 +491,7 @@ export async function importBundle(shareId: string, targetId: string | null, ori
     }
     let done = 0;
     for (const f of bundle.files) {
-      if (f.size > MAX_UPLOAD) throw new Error(`„${fullName(f)}“ ist zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.`);
+      if (f.size > MAX_UPLOAD) throw new Error(tr('„{0}“ ist zu groß – in geteilten Ordnern sind höchstens 50 MB pro Datei möglich.', fullName(f)));
       const blob_path = await put(f.blob, f.mime);
       const thumb_path = f.thumb ? await put(f.thumb, 'image/jpeg') : null;
       check(
@@ -524,7 +525,7 @@ export async function importBundle(shareId: string, targetId: string | null, ori
 
 // ---------- Konto löschen & Übergaben ----------
 
-export const NOT_READY = 'Der Server ist noch nicht bereit: Bitte supabase/004_konto_loeschen.sql im Supabase „SQL Editor“ ausführen.';
+export const NOT_READY = tr('Der Server ist noch nicht bereit: Bitte supabase/004_konto_loeschen.sql im Supabase „SQL Editor“ ausführen.');
 
 /** Löscht das eigene Konto. recipient = Person, die die eigenen geteilten Ordner bekommt (null = niemand). */
 export async function deleteOwnAccount(recipient: string | null): Promise<void> {
@@ -553,7 +554,7 @@ export async function expireHandovers(): Promise<boolean> {
 
 // ---------- Profilbild ----------
 const AVATARS = 'avatars';
-export const AVATARS_NOT_READY = 'Profilbilder sind auf dem Server noch nicht eingerichtet: Bitte supabase/006_profilbilder.sql im Supabase „SQL Editor“ ausführen.';
+export const AVATARS_NOT_READY = tr('Profilbilder sind auf dem Server noch nicht eingerichtet: Bitte supabase/006_profilbilder.sql im Supabase „SQL Editor“ ausführen.');
 
 /** Öffentliche Adresse eines Profilbilds. */
 export function avatarUrl(path: string): string {
@@ -618,8 +619,8 @@ export async function fetchNews(): Promise<NewsItem[]> {
   return ((res.data ?? []) as Row[]).map((r) => ({
     id: String(r.id),
     kind: String(r.kind),
-    title: String(r.title),
-    body: String(r.body),
+    title: trServer(String(r.title)),
+    body: trServer(String(r.body)),
     url: String(r.url || '#ordner'),
     createdAt: String(r.created_at),
   }));

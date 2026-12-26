@@ -25,6 +25,7 @@ import {
   type Wheel,
   type WheelEntry,
 } from './wheel';
+import { tr } from '../../i18n';
 
 /**
  * Glücksrad anlegen/bearbeiten – als Datei (file/folderId) oder eingebettet in ein Text-Dokument (onDone).
@@ -74,15 +75,15 @@ export function WheelEditor({
   };
 
   const close = () => {
-    if (dirty && !busy && !confirm('Änderungen verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Änderungen verwerfen?'))) return;
     draft.discard();
     onClose();
   };
   const submit = async () => {
     const w = cleanWheel(wheel);
-    if (w.entries.length < 2) return setErr('Gib mindestens zwei Einträge ein.');
+    if (w.entries.length < 2) return setErr(tr('Gib mindestens zwei Einträge ein.'));
     if (embedded) return onDone!(w);
-    if (!name.trim()) return setErr('Gib dem Glücksrad einen Namen.');
+    if (!name.trim()) return setErr(tr('Gib dem Glücksrad einen Namen.'));
     if (await save(name, wheelBlob(w), description)) (draft.saved(), onClose());
   };
 
@@ -91,13 +92,14 @@ export function WheelEditor({
       notice={<DraftNotices draft={draft} onClose={onClose} />}
       onLockClose={onClose}
       editing={file}
-      title={embedded ? 'Glücksrad im Dokument' : file ? 'Glücksrad bearbeiten' : 'Neues Glücksrad'}
+      title={embedded ? tr('Glücksrad im Dokument') : file ? tr('Glücksrad bearbeiten') : tr('Neues Glücksrad')}
       onClose={close}
       actions={
+        
         <>
           {file && <DetailsButton file={file} onRenamed={setName} onDeleted={onClose} />}
           <button className="btn primary small" onClick={submit} disabled={busy}>
-            {embedded ? 'Übernehmen' : busy ? 'Speichert …' : 'Speichern'}
+            {embedded ? tr('Übernehmen') : busy ? tr('Speichert …') : tr('Speichern')}
           </button>
         </>
       }
@@ -106,9 +108,9 @@ export function WheelEditor({
         {!embedded && (
           <div className="field">
             <div className="field-label">
-              <span>Name</span>
+              <span>{tr('Name')}</span>
             </div>
-            <TextLine autoFocus={!file} value={name} onChange={setName} placeholder="z. B. Wer stellt vor?" maxLength={120} />
+            <TextLine autoFocus={!file} value={name} onChange={setName} placeholder={tr('z. B. Wer stellt vor?')} maxLength={120} />
           </div>
         )}
         {!embedded && <DescriptionField value={description} onChange={setDescription} />}
@@ -120,21 +122,21 @@ export function WheelEditor({
         <div className="card edit-card">
           <label className="field">
             <span className="field-label">
-              <span>Überschrift</span>
-              <span className="muted small">optional, steht über dem Rad</span>
+              <span>{tr('Überschrift')}</span>
+              <span className="muted small">{tr('optional, steht über dem Rad')}</span>
             </span>
-            <TextLine value={wheel.title} onChange={(title) => set({ title })} placeholder="z. B. Nächstes Thema" maxLength={200} />
+            <TextLine value={wheel.title} onChange={(title) => set({ title })} placeholder={tr('z. B. Nächstes Thema')} maxLength={200} />
           </label>
 
           <div className="field">
             <div className="field-label">
-              <span>Einträge</span>
+              <span>{tr('Einträge')}</span>
               <div className="segmented small-seg">
                 <button type="button" className={mode === 'list' ? 'active' : ''} onClick={() => switchMode('list')}>
-                  Liste
+                  {tr('Liste')}
                 </button>
                 <button type="button" className={mode === 'text' ? 'active' : ''} onClick={() => switchMode('text')}>
-                  Als Text
+                  {tr('Als Text')}
                 </button>
               </div>
             </div>
@@ -144,13 +146,13 @@ export function WheelEditor({
                 {wheel.entries.map((e, i) => (
                   <div key={e.id} className="chart-row">
                     <span className="chart-swatch" style={{ background: colors.get(e.id) ?? 'var(--border)' }} aria-hidden="true" />
-                    <TextLine value={e.label} onChange={(label) => setEntry(e.id, { label })} placeholder={`Eintrag ${i + 1}`} maxLength={80} onEnter={addEntry} enterKeyHint="next" />
+                    <TextLine value={e.label} onChange={(label) => setEntry(e.id, { label })} placeholder={tr('Eintrag {0}', i + 1)} maxLength={80} onEnter={addEntry} enterKeyHint="next" />
                     <select
                       className="wheel-weight"
                       value={e.weight}
                       onChange={(ev) => setEntry(e.id, { weight: Number(ev.target.value) })}
-                      aria-label={`Größe von Eintrag ${i + 1}`}
-                      title="Größe des Feldes – größere Felder kommen öfter"
+                      aria-label={tr('Größe von Eintrag {0}', i + 1)}
+                      title={tr('Größe des Feldes – größere Felder kommen öfter')}
                     >
                       {Array.from({ length: MAX_WEIGHT }, (_, k) => k + 1).map((n) => (
                         <option key={n} value={n}>
@@ -161,7 +163,7 @@ export function WheelEditor({
                     <button
                       type="button"
                       className="icon-btn small"
-                      aria-label={`Eintrag ${i + 1} entfernen`}
+                      aria-label={tr('Eintrag {0} entfernen', i + 1)}
                       onClick={() => set({ entries: wheel.entries.length > 1 ? wheel.entries.filter((x) => x.id !== e.id) : [newEntry()] })}
                     >
                       <Icon name="close" size={16} />
@@ -170,12 +172,13 @@ export function WheelEditor({
                 ))}
                 {wheel.entries.length < MAX_ENTRIES && (
                   <button type="button" className="btn ghost small" onClick={addEntry}>
-                    <Icon name="plus" size={16} /> Eintrag
+                    <Icon name="plus" size={16} />{' '}{tr('Eintrag')}
                   </button>
                 )}
-                <p className="muted small">×2, ×3 … macht ein Feld größer – es kommt entsprechend öfter.</p>
+                <p className="muted small">{tr('×2, ×3 … macht ein Feld größer – es kommt entsprechend öfter.')}</p>
               </div>
             ) : (
+              
               <>
                 <textarea
                   rows={Math.max(5, Math.min(14, text.split('\n').length + 1))}
@@ -184,18 +187,18 @@ export function WheelEditor({
                     setText(ev.target.value);
                     set({ entries: textToEntries(ev.target.value, wheel.entries) });
                   }}
-                  placeholder={'Anna\nBen\nClara ×2'}
+                  placeholder={tr('Anna\nBen\nClara ×2')}
                   spellCheck={false}
                 />
-                <p className="muted small">Ein Eintrag pro Zeile. „×2“ am Ende macht das Feld doppelt so groß.</p>
+                <p className="muted small">{tr('Ein Eintrag pro Zeile. „×2“ am Ende macht das Feld doppelt so groß.')}</p>
               </>
             )}
           </div>
 
           <div className="toggle-row small-toggle">
             <span>
-              Gezogene entfernen
-              <span className="muted small block">Was gezogen wurde, ist beim nächsten Drehen nicht mehr dabei – bis „Zurücksetzen“.</span>
+              {tr('Gezogene entfernen')}
+              <span className="muted small block">{tr('Was gezogen wurde, ist beim nächsten Drehen nicht mehr dabei – bis „Zurücksetzen“.')}</span>
             </span>
             <input type="checkbox" className="switch" checked={wheel.removePicked} onChange={(ev) => set({ removePicked: ev.target.checked })} />
           </div>

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { trServer, tr } from '../i18n';
 
 // Öffentliche Projekt-Adresse und "publishable"/"anon"-Schlüssel aus Supabase (Project Settings → API Keys).
 // Beide dürfen im Code stehen – geschützt wird alles durch die Regeln in supabase/schema.sql.
@@ -34,9 +35,9 @@ export function check<T>(res: { data: T; error: { message: string } | null }): T
 }
 
 export function friendly(msg: string): string {
-  if (/Failed to fetch|NetworkError|Load failed|network/i.test(msg)) return 'Keine Verbindung zum Server – bist du online?';
-  if (/row-level security|permission denied|violates row-level/i.test(msg)) return 'Dazu hast du keine Berechtigung.';
-  if (/exceeded the maximum allowed size|Payload too large|too large/i.test(msg)) return 'Die Datei ist zu groß (max. 50 MB in geteilten Ordnern).';
-  if (/JWT|session/i.test(msg)) return 'Deine Anmeldung ist abgelaufen – bitte neu anmelden.';
-  return msg;
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(msg)) return tr('Keine Verbindung zum Server – bist du online?');
+  if (/row-level security|permission denied|violates row-level/i.test(msg)) return tr('Dazu hast du keine Berechtigung.');
+  if (/exceeded the maximum allowed size|Payload too large|too large/i.test(msg)) return tr('Die Datei ist zu groß (max. 50 MB in geteilten Ordnern).');
+  if (/JWT|session/i.test(msg)) return tr('Deine Anmeldung ist abgelaufen – bitte neu anmelden.');
+  return trServer(msg);
 }

@@ -4,6 +4,7 @@ import { StudyScreen } from './StudyScreen';
 import { shuffled, type Question } from './format';
 import { MathText } from '../../components/MathText';
 import { ResultMeter } from '../../components/ResultMeter';
+import { tr } from '../../i18n';
 
 const LETTERS = 'ABCDEF';
 
@@ -65,14 +66,14 @@ export function QuizPlay({ title, questions, onClose }: { title: string; questio
   return (
     <StudyScreen
       title={title}
-      subtitle={done ? 'Auswertung' : `Frage ${pos + 1} von ${order.length}`}
+      subtitle={done ? tr('Auswertung') : tr('Frage {0} von {1}', pos + 1, order.length)}
       onClose={onClose}
       actions={
         <button
           className={`icon-btn toggle${mix ? ' on' : ''}`}
           aria-pressed={mix}
-          aria-label="Mischen"
-          title="Fragen & Antworten mischen (startet neu)"
+          aria-label={tr('Mischen')}
+          title={tr('Fragen & Antworten mischen (startet neu)')}
           onClick={() => {
             setMix(!mix);
             restart(questions, !mix);
@@ -89,17 +90,17 @@ export function QuizPlay({ title, questions, onClose }: { title: string; questio
           <div className="card study-done">
             <p className="study-big">{score === order.length ? '🏆' : score >= order.length / 2 ? '👍' : '📚'}</p>
             <h2>
-              {score} von {order.length} richtig
+              {tr('{0} von {1} richtig', score, order.length)}
             </h2>
             <p className="muted">{Math.round((score / Math.max(1, order.length)) * 100)} %</p>
             {wrong.length > 0 && (
               <div className="quiz-review">
-                <h3 className="section-title">Falsch beantwortet</h3>
+                <h3 className="section-title">{tr('Falsch beantwortet')}</h3>
                 {wrong.map((w) => (
                   <div key={w.id} className="quiz-review-item">
                     <strong className="pre-wrap"><MathText text={w.text} /></strong>
                     <span className="muted small">
-                      Richtig:{' '}
+                      {tr('Richtig:')}{' '}
                       {w.answers
                         .filter((a) => a.correct)
                         .map((a, i) => (
@@ -116,22 +117,23 @@ export function QuizPlay({ title, questions, onClose }: { title: string; questio
             <div className="input-row wrap center">
               {wrong.length > 0 && (
                 <button className="btn primary" onClick={() => restart(wrong)}>
-                  Falsche wiederholen ({wrong.length})
+                  {tr('Falsche wiederholen ({0})', wrong.length)}
                 </button>
               )}
               <button className={`btn ${wrong.length ? 'ghost' : 'primary'}`} onClick={() => restart(questions)}>
-                Nochmal
+                {tr('Nochmal')}
               </button>
               <button className="btn ghost" onClick={onClose}>
-                Fertig
+                {tr('Fertig')}
               </button>
             </div>
           </div>
         ) : (
+          
           <>
             <div className="card quiz-question">
               <p className="quiz-text pre-wrap"><MathText text={q.text} /></p>
-              {multi && <span className="muted small">Mehrere Antworten sind richtig.</span>}
+              {multi && <span className="muted small">{tr('Mehrere Antworten sind richtig.')}</span>}
             </div>
             <div className="quiz-options">
               {q.answers.map((a, i) => {
@@ -145,19 +147,20 @@ export function QuizPlay({ title, questions, onClose }: { title: string; questio
               })}
             </div>
             {checked ? (
+              
               <>
                 <p className={`notice ${lastOk ? 'good' : 'critical'}`}>
-                  <strong>{lastOk ? 'Richtig!' : 'Leider falsch.'}</strong>
+                  <strong>{lastOk ? tr('Richtig!') : tr('Leider falsch.')}</strong>
                   {q.explanation && <span className="pre-wrap"> <MathText text={q.explanation} /></span>}
                 </p>
                 <button className="btn primary block" onClick={next}>
-                  {pos + 1 < order.length ? 'Weiter' : 'Auswertung'}
+                  {pos + 1 < order.length ? tr('Weiter') : tr('Auswertung')}
                 </button>
               </>
             ) : (
               multi && (
                 <button className="btn primary block" disabled={picked.size === 0} onClick={() => check(picked)}>
-                  Prüfen
+                  {tr('Prüfen')}
                 </button>
               )
             )}

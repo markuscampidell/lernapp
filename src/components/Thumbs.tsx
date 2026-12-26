@@ -3,6 +3,7 @@ import { useBlobUrl } from '../hooks/useBlobUrl';
 import { fileKind, type FileKind } from '../lib/files';
 import { Icon, type IconName } from './Icon';
 import { openLightbox } from './Lightbox';
+import { tr } from '../i18n';
 
 /** Macht ein Vorschaubild antippbar (groß anzeigen), ohne den Klick an die Karte weiterzugeben. */
 const zoomProps = (open: () => void, label: string) => {
@@ -14,8 +15,8 @@ const zoomProps = (open: () => void, label: string) => {
   return {
     role: 'button',
     tabIndex: 0,
-    title: 'Vergrößern',
-    'aria-label': `${label} vergrößern`,
+    title: tr('Vergrößern'),
+    'aria-label': tr('{0} vergrößern', label),
     onClick: run,
     onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && run(e),
   };
@@ -49,7 +50,7 @@ const toneOf = (key: string) => {
 
 export function FolderThumb({ folder, size = 'md', expand }: { folder: Pick<Folder, 'imageId'> & { name?: string; id?: string }; size?: 'md' | 'lg'; expand?: boolean }) {
   const url = useBlobUrl(folder.imageId);
-  const zoom = expand && url ? zoomProps(() => openLightbox({ src: url, alt: folder.name }), 'Ordnerbild') : {};
+  const zoom = expand && url ? zoomProps(() => openLightbox({ src: url, alt: folder.name }), tr('Ordnerbild')) : {};
   return (
     <span className={`thumb folder-thumb tone-${toneOf(folder.id ?? folder.name ?? '')} ${size}${expand && url ? ' zoomable' : ''}`} {...zoom}>
       {url ? <img src={url} alt="" /> : <Icon name="folder" size={size === 'lg' ? 30 : 22} />}
@@ -61,7 +62,7 @@ export function FileThumb({ file, expand }: { file: FileItem; expand?: boolean }
   const url = useBlobUrl(file.thumbId);
   const kind = fileKind(file);
   // Groß wird das Original nachgeladen (die Vorschau ist nur klein).
-  const zoom = expand && url ? zoomProps(() => openLightbox({ src: url, fullId: file.blobId, alt: file.name }), 'Bild') : {};
+  const zoom = expand && url ? zoomProps(() => openLightbox({ src: url, fullId: file.blobId, alt: file.name }), tr('Bild')) : {};
   return (
     <span className={`thumb file-thumb kind-${kind}${expand && url ? ' zoomable' : ''}`} {...zoom}>
       {url ? <img src={url} alt="" /> : <Icon name={KIND_ICON[kind]} size={22} />}

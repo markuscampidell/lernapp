@@ -1,7 +1,9 @@
 // Offline-Unterstützung: Die App-Hülle wird zwischengespeichert, damit die installierte App ohne Netz startet.
 // VERSION erhöhen, damit Clients nach einem Deploy alte Caches verwerfen.
-const VERSION = 'v27';
+const VERSION = 'v28';
 const CACHE = `lernapp-${VERSION}`;
+// Texte der gewählten Sprache, von der App abgelegt (src/i18n/index.ts). Bleibt bei Updates erhalten.
+const LANG_CACHE = 'lernapp-sprache';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 // Muss zu src/storage/db.ts passen.
@@ -16,10 +18,30 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== LANG_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
+
+// ---------- Sprache ----------
+// Benachrichtigungen kommen auf Deutsch vom Server und werden hier übersetzt (wie trServer in src/i18n/index.ts).
+async function loadTranslator() {
+  try {
+    const res = await (await caches.open(LANG_CACHE)).match('./sprache.json');
+    if (!res) return (text) => text;
+    const { texts, rules } = await res.json();
+    return (text) => {
+      if (texts[text]) return texts[text];
+      for (const [pattern, out] of rules) {
+        const m = text.match(new RegExp(pattern, 's'));
+        if (m) return out.replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]);
+      }
+      return text;
+    };
+  } catch {
+    return (text) => text;
+  }
+}
 
 // ---------- Teilen-Ziel (Android: "Teilen" -> Lernapp) ----------
 // Geteilte Dateien landen im "inbox"-Speicher; der Hochladen-Tab holt sie dort ab.
@@ -44,6 +66,7 @@ async function handleShare(request) {
     const files = form.getAll('files').filter((f) => f && typeof f !== 'string');
     const text = [form.get('title'), form.get('text'), form.get('url')].filter(Boolean).join('\n').trim();
     const db = await openDb();
+    const translate = await loadTranslator(); // vor der Transaktion – die schließt sich sonst beim Warten
     const tx = db.transaction('inbox', 'readwrite');
     const store = tx.objectStore('inbox');
     const now = Date.now();
@@ -52,7 +75,7 @@ async function handleShare(request) {
     });
     // Geteilter Text/Link ohne Datei wird als .txt-Datei übernommen.
     if (files.length === 0 && text) {
-      const file = new File([text], 'Geteilter Text.txt', { type: 'text/plain' });
+      const file = new File([text], `${translate('Geteilter Text')}.txt`, { type: 'text/plain' });
       store.put({ id: `${now}-text`, file, name: file.name, type: file.type, addedAt: now });
     }
     await new Promise((res, rej) => {
@@ -116,13 +139,15 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration
-      .showNotification(data.title || 'Lernapp', {
-        body: data.body || '',
-        icon: './icons/icon-192.png',
-        tag: data.tag,
-        data: { url: data.url || '#ordner' },
-      })
+    loadTranslator()
+      .then((translate) =>
+        self.registration.showNotification(translate(data.title || 'Lernapp'), {
+          body: translate(data.body || ''),
+          icon: './icons/icon-192.png',
+          tag: data.tag,
+          data: { url: data.url || '#ordner' },
+        }),
+      )
       .then(updateBadge),
   );
 });

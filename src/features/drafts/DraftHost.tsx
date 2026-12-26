@@ -17,6 +17,7 @@ import type { Card, Question } from '../study/format';
 import type { GapsDoc } from '../gaps/gaps';
 import type { Chart } from '../charts/chart';
 import type { Wheel } from '../wheel/wheel';
+import { LANG, tr } from '../../i18n';
 
 // Von überall (z. B. Leiste in der Datei-Ansicht): Entwurf im passenden Editor öffnen.
 let openFn: ((d: Draft) => void) | null = null;
@@ -34,7 +35,7 @@ async function changedBy(d: Draft, file: FileItem, me: string | undefined, userN
 }
 
 /** „Annas“, aber „Max’“ (Namen auf s, x, z, ß). */
-const genitive = (name: string) => (/[sxzß]$/i.test(name) ? `${name}’` : `${name}s`);
+const genitive = (name: string) => (LANG !== 'de' ? name : /[sxzß]$/i.test(name) ? `${name}’` : `${name}s`);
 
 type Ask =
   | { kind: 'conflict'; draft: Draft; file: FileItem; who: string }
@@ -106,18 +107,19 @@ export function DraftHost() {
     next();
   };
 
-  const who = (a: Extract<Ask, { kind: 'conflict' }>) => (a.who === 'self' ? 'Du hast' : `${a.who} hat`);
+  const who = (a: Extract<Ask, { kind: 'conflict' }>) => (a.who === 'self' ? tr('Du hast') : tr('{0} hat', a.who));
 
   return (
+    
     <>
       {ask?.kind === 'conflict' && (
-        <Sheet title="Ungespeicherte Änderungen" onClose={() => (void parkDraft(ask.draft.key), setAsk(null), next())}>
+        <Sheet title={tr('Ungespeicherte Änderungen')} onClose={() => (void parkDraft(ask.draft.key), setAsk(null), next())}>
           <p>
             <strong>
-              {who(ask)} „{ask.file.name}“ {ask.who === 'self' ? 'auf einem anderen Gerät ' : ''}geändert, nachdem du angefangen hast.
+              {tr('{0} „{1}“ {2}geändert, nachdem du angefangen hast.', who(ask), ask.file.name, ask.who === 'self' ? tr('auf einem anderen Gerät ') : '')}
             </strong>
           </p>
-          <p className="muted small">Deine Änderungen sind noch auf diesem Gerät gespeichert.</p>
+          <p className="muted small">{tr('Deine Änderungen sind noch auf diesem Gerät gespeichert.')}</p>
           <div className="footer-stack">
             <button
               className="btn ghost"
@@ -129,47 +131,47 @@ export function DraftHost() {
                 next();
               }}
             >
-              {ask.who === 'self' ? 'Gespeicherte Version ansehen' : `${genitive(ask.who)} Version ansehen`}
+              {ask.who === 'self' ? tr('Gespeicherte Version ansehen') : tr('{0} Version ansehen', genitive(ask.who))}
             </button>
             <button className="btn primary" onClick={() => { const d = ask.draft; setAsk(null); afterBack(() => setOpen({ draft: { ...d, chosen: true } })); }}>
-              Meine weiter bearbeiten
+              {tr('Meine weiter bearbeiten')}
             </button>
             <button
               className="btn ghost danger"
               onClick={() => {
-                if (!confirm('Deine Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.')) return;
+                if (!confirm(tr('Deine Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.'))) return;
                 void deleteDraft(ask.draft.key);
                 setAsk(null);
                 next();
               }}
             >
-              Meine verwerfen
+              {tr('Meine verwerfen')}
             </button>
           </div>
         </Sheet>
       )}
       {ask?.kind === 'gone' && (
-        <Sheet title="Ungespeicherte Änderungen" onClose={() => (void parkDraft(ask.draft.key), setAsk(null), next())}>
+        <Sheet title={tr('Ungespeicherte Änderungen')} onClose={() => (void parkDraft(ask.draft.key), setAsk(null), next())}>
           <p>
-            <strong>„{ask.draft.name || 'Ohne Namen'}“</strong>{' '}
-            {ask.asNew ? 'wurde inzwischen gelöscht. Du kannst deine Änderungen als neue Datei im selben Ordner speichern.' : 'gibt es nicht mehr – auch der Ordner wurde gelöscht.'}
+            <strong>„{ask.draft.name || tr('Ohne Namen')}“</strong>{' '}
+            {ask.asNew ? tr('wurde inzwischen gelöscht. Du kannst deine Änderungen als neue Datei im selben Ordner speichern.') : tr('gibt es nicht mehr – auch der Ordner wurde gelöscht.')}
           </p>
           <div className="footer-stack">
             {ask.asNew && (
               <button className="btn primary" onClick={() => { const d = ask.draft; setAsk(null); afterBack(() => setOpen({ draft: { ...d, chosen: true }, asNew: true })); }}>
-                Als neue Datei öffnen
+                {tr('Als neue Datei öffnen')}
               </button>
             )}
             <button
               className="btn ghost danger"
               onClick={() => {
-                if (!confirm('Deine Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.')) return;
+                if (!confirm(tr('Deine Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.'))) return;
                 void deleteDraft(ask.draft.key);
                 setAsk(null);
                 next();
               }}
             >
-              Verwerfen
+              {tr('Verwerfen')}
             </button>
           </div>
         </Sheet>

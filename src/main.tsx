@@ -8,7 +8,9 @@ import './styles/global.css';
 import { applyBackground, loadBackground } from './lib/background';
 import { initUiHelpers } from './lib/ui-helpers';
 import { initMotion } from './lib/motion';
+import { initLanguage } from './i18n';
 
+initLanguage();
 // Gewählten Hintergrund sofort setzen (kein Aufblitzen des Standard-Hintergrunds).
 applyBackground(loadBackground());
 // „Weniger Bewegung“ (eigene Wahl oder Geräte-Einstellung)

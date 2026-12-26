@@ -8,6 +8,7 @@ import { Avatar } from '../../components/Avatar';
 import { describe } from '../changes/diff';
 import { useLongPress } from '../../hooks/useLongPress';
 import { fileKind, formatSize, KIND_LABEL, shownName } from '../../lib/files';
+import { tr } from '../../i18n';
 
 export interface ItemCardProps {
   onClick: () => void;
@@ -61,22 +62,22 @@ function ItemCard({ onClick, onEdit, onInfo, onPeople, onMove, onLongPress, sele
         )}
       </button>
       {!selecting && onEdit && (
-        <button className="icon-btn item-action item-edit" aria-label={`„${label}“ bearbeiten`} title="Bearbeiten" onClick={onEdit}>
+        <button className="icon-btn item-action item-edit" aria-label={tr('„{0}“ bearbeiten', label)} title={tr('Bearbeiten')} onClick={onEdit}>
           <Icon name="edit" size={19} />
         </button>
       )}
       {!selecting && onPeople && (
-        <button className="icon-btn item-action item-people" aria-label={`Personen von „${label}“`} title="Personen" onClick={onPeople}>
+        <button className="icon-btn item-action item-people" aria-label={tr('Personen von „{0}“', label)} title={tr('Personen')} onClick={onPeople}>
           <Icon name="users" size={19} />
         </button>
       )}
       {!selecting && onMove && (
-        <button className="icon-btn item-action item-move" aria-label={`„${label}“ verschieben`} title="Verschieben" onClick={onMove}>
+        <button className="icon-btn item-action item-move" aria-label={tr('„{0}“ verschieben', label)} title={tr('Verschieben')} onClick={onMove}>
           <Icon name="move" size={19} />
         </button>
       )}
       {!selecting && onInfo && (
-        <button className="icon-btn item-action item-info" aria-label={`Details zu „${label}“`} title="Details" onClick={onInfo}>
+        <button className="icon-btn item-action item-info" aria-label={tr('Details zu „{0}“', label)} title={tr('Details')} onClick={onInfo}>
           <Icon name="info" size={19} />
         </button>
       )}
@@ -91,6 +92,7 @@ function ItemCard({ onClick, onEdit, onInfo, onPeople, onMove, onLongPress, sele
 function Name({ text }: { text: string }) {
   const parts = text.split(/(?=[._-])/);
   return (
+    
     <>
       {parts.map((p, i) => (
         <Fragment key={i}>
@@ -110,7 +112,7 @@ function ByChip({ id }: { id: string | null | undefined }) {
   const { me, userName } = useLibrary();
   return (
     <span className="chip by-chip">
-      <Avatar id={id} size="sm" /> von {id && id === me?.id ? 'dir' : userName(id)}
+      <Avatar id={id} size="sm" />{' '}{tr('von {0}', id && id === me?.id ? tr('dir') : userName(id))}
     </span>
   );
 }
@@ -121,8 +123,8 @@ function AccessChip({ item }: { item: Folder | FileItem }) {
   const a = othersMayDelete(item) ? 'delete' : accessOf(item);
   if (a === 'read') return null;
   return (
-    <span className="chip access-chip" title={a === 'delete' ? 'Alle dürfen bearbeiten und löschen' : 'Alle dürfen bearbeiten'}>
-      <Icon name={a === 'delete' ? 'trash' : 'edit'} size={12} /> {a === 'delete' ? 'alle: löschen' : 'alle: bearbeiten'}
+    <span className="chip access-chip" title={a === 'delete' ? tr('Alle dürfen bearbeiten und löschen') : tr('Alle dürfen bearbeiten')}>
+      <Icon name={a === 'delete' ? 'trash' : 'edit'} size={12} /> {a === 'delete' ? tr('alle: löschen') : tr('alle: bearbeiten')}
     </span>
   );
 }
@@ -130,7 +132,7 @@ function AccessChip({ item }: { item: Folder | FileItem }) {
 export function FolderCard({ folder, path, isNew, ...rest }: ItemCardProps & { folder: Folder }) {
   const { folders, files, unread, isRoot, shareOf, me, userName, isOrphan, peopleOf } = useLibrary();
   const c = counts(folders, files, folder.id);
-  const parts = [c.folders > 0 && plural(c.folders, 'Unterordner', 'Unterordner'), c.files > 0 && plural(c.files, 'Datei', 'Dateien')].filter(Boolean);
+  const parts = [c.folders > 0 && plural(c.folders, tr('Unterordner##1'), tr('Unterordner##n')), c.files > 0 && plural(c.files, tr('Datei##1'), tr('Dateien##n'))].filter(Boolean);
   const root = isRoot(folder);
   const share = root ? shareOf(folder) : undefined;
   const thumb = (
@@ -138,12 +140,12 @@ export function FolderCard({ folder, path, isNew, ...rest }: ItemCardProps & { f
       <FolderThumb folder={folder} expand={!rest.selecting} />
       {/* Eigene Ordner, die nur auf meinen Geräten liegen (mit niemandem geteilt), bekommen kein Teilen-Zeichen. */}
       {((root && (share?.ownerId !== me?.id || peopleOf(share?.id).length > 1)) || isOrphan(folder.id)) && (
-        <span className="shared-mark" title="Geteilt">
+        <span className="shared-mark" title={tr('Geteilt')}>
           <Icon name="users" size={12} />
         </span>
       )}
       {unread.has(folder.id) && (
-        <span className="unread-dot" title="Neues von anderen">
+        <span className="unread-dot" title={tr('Neues von anderen')}>
           !
         </span>
       )}
@@ -157,12 +159,12 @@ export function FolderCard({ folder, path, isNew, ...rest }: ItemCardProps & { f
       {path && <span className="muted small wrap-text">{path}</span>}
       {folder.description && <span className="muted small wrap-text">{folder.description}</span>}
       <span className="muted small">
-        {share && share.ownerId !== me?.id && `Von ${userName(share.ownerId)} geteilt · `}
-        {parts.length ? parts.join(' · ') : 'Leer'}
+        {share && share.ownerId !== me?.id && tr('Von {0} geteilt · ', userName(share.ownerId))}
+        {parts.length ? parts.join(' · ') : tr('Leer')}
       </span>
       {(isNew || (folder.shareId && !root)) && (
         <span className="chips">
-          {isNew && <span className="chip new-chip">Neu</span>}
+          {isNew && <span className="chip new-chip">{tr('Neu')}</span>}
           {folder.shareId && !root && <ByChip id={folder.createdBy} />}
           {folder.shareId && !root && <AccessChip item={folder} />}
         </span>
@@ -189,13 +191,13 @@ export function FileCard({ file, path, isNew, ...rest }: ItemCardProps & { file:
         </span>
       )}
       <span className="chips">
-        {isNew && <span className="chip new-chip">Neu</span>}
+        {isNew && <span className="chip new-chip">{tr('Neu')}</span>}
         <span className={`chip kind-chip kind-${kind}`}>{KIND_LABEL[kind]}</span>
         {showSize(file) && <span className="chip">{formatSize(file.size)}</span>}
         {file.shareId && <ByChip id={file.createdBy} />}
         {file.shareId && <AccessChip item={file} />}
         {comments.count > 0 && (
-          <span className={`chip comment-chip${comments.unread ? ' unread' : ''}`} title={comments.unread ? 'Neue Kommentare' : 'Kommentare'}>
+          <span className={`chip comment-chip${comments.unread ? ' unread' : ''}`} title={comments.unread ? tr('Neue Kommentare') : tr('Kommentare')}>
             <Icon name="comment" size={12} /> {comments.count}
           </span>
         )}

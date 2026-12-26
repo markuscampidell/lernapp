@@ -9,19 +9,20 @@ import { useBackToClose } from '../../lib/router';
 import { cloudEnabled } from '../../cloud/supabase';
 import { fileVisitPath, markVisited } from '../news/visits';
 import { clearPendingComment, onTrailChange, pendingCommentAt } from '../news/trail';
+import { LOCALE, tr } from '../../i18n';
 
 const MAX = 4000;
 
 export function ago(iso: string): string {
   const t = Date.parse(iso);
   const min = Math.round((Date.now() - t) / 60_000);
-  if (min < 1) return 'gerade eben';
-  if (min < 60) return `vor ${min} Min.`;
+  if (min < 1) return tr('gerade eben');
+  if (min < 60) return tr('vor {0} Min.', min);
   const h = Math.round(min / 60);
-  if (h < 24) return `vor ${h} Std.`;
+  if (h < 24) return tr('vor {0} Std.', h);
   const d = Math.round(h / 24);
-  if (d < 7) return d === 1 ? 'gestern' : `vor ${d} Tagen`;
-  return new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  if (d < 7) return d === 1 ? tr('gestern') : tr('vor {0} Tagen', d);
+  return new Date(t).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /**
@@ -45,7 +46,7 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
       setErr(null);
       markCommentsRead(file.id);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Kommentare konnten nicht geladen werden.');
+      setErr(e instanceof Error ? e.message : tr('Kommentare konnten nicht geladen werden.'));
     }
   }, [file.id, markCommentsRead]);
 
@@ -109,20 +110,20 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
       await load();
       refreshRemote(); // Anzahl in Liste/Kopfzeile
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Senden hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Senden hat nicht geklappt.'));
     } finally {
       setBusy(false);
     }
   };
 
   const remove = async (c: Comment) => {
-    if (!confirm('Diesen Kommentar löschen?' + (threads.find((t) => t.c.id === c.id)?.replies.length ? ' Die Antworten darauf werden mitgelöscht.' : ''))) return;
+    if (!confirm(tr('Diesen Kommentar löschen?') + (threads.find((t) => t.c.id === c.id)?.replies.length ? tr(' Die Antworten darauf werden mitgelöscht.') : ''))) return;
     try {
       await deleteComment(c.id);
       await load();
       refreshRemote();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Löschen hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Löschen hat nicht geklappt.'));
     }
   };
 
@@ -131,7 +132,7 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
       <Avatar id={c.userId} expand />
       <div className="comment-main">
         <div className="comment-head">
-          <strong>{c.userId === me?.id ? 'Du' : userName(c.userId)}</strong>
+          <strong>{c.userId === me?.id ? tr('Du') : userName(c.userId)}</strong>
           <span className="muted small">{ago(c.createdAt)}</span>
         </div>
         <p className="comment-body">{c.body}</p>
@@ -145,12 +146,12 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
               }}
               disabled={!online}
             >
-              Antworten
+              {tr('Antworten##verb')}
             </button>
           )}
           {(c.userId === me?.id || owner) && (
             <button className="link danger" onClick={() => remove(c)} disabled={!online}>
-              Löschen
+              {tr('Löschen')}
             </button>
           )}
         </div>
@@ -160,18 +161,18 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
 
   const count = list?.length ?? 0;
   return (
-    <section className="comments comment-panel" aria-label="Kommentare">
+    <section className="comments comment-panel" aria-label={tr('Kommentare')}>
       <div className="comments-head">
         <h3 className="comments-title">
-          <Icon name="comment" size={18} /> Kommentare{count ? ` (${count})` : ''}
+          <Icon name="comment" size={18} />{' '}{tr('Kommentare{0}', count ? ` (${count})` : '')}
         </h3>
-        <button className="icon-btn" aria-label="Kommentare schließen" title="Schließen" onClick={onClose}>
+        <button className="icon-btn" aria-label={tr('Kommentare schließen')} title={tr('Schließen')} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
       <div className="comments-list">
-        {list === null && !err && <p className="muted small">Lädt …</p>}
-        {list && count === 0 && <p className="muted small">Noch keine Kommentare.</p>}
+        {list === null && !err && <p className="muted small">{tr('Lädt …')}</p>}
+        {list && count === 0 && <p className="muted small">{tr('Noch keine Kommentare.')}</p>}
         {threads.map(({ c, replies }) => (
           <div key={c.id} className="comment-thread">
             {item(c)}
@@ -183,8 +184,8 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
       <div className="comment-form">
         {replyTo && (
           <div className="comment-replying muted small">
-            Antwort an {replyTo.userId === me?.id ? 'dich' : userName(replyTo.userId)}
-            <button className="icon-btn small" aria-label="Antwort abbrechen" onClick={() => setReplyTo(null)}>
+            {tr('Antwort an {0}', replyTo.userId === me?.id ? tr('dich') : userName(replyTo.userId))}
+            <button className="icon-btn small" aria-label={tr('Antwort abbrechen')} onClick={() => setReplyTo(null)}>
               <Icon name="close" size={14} />
             </button>
           </div>
@@ -194,7 +195,7 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
           rows={2}
           value={text}
           maxLength={MAX}
-          placeholder={online ? (replyTo ? 'Antwort schreiben …' : 'Kommentar schreiben …') : 'Offline – Kommentieren geht gerade nicht'}
+          placeholder={online ? (replyTo ? tr('Antwort schreiben …') : tr('Kommentar schreiben …')) : tr('Offline – Kommentieren geht gerade nicht')}
           disabled={!online || busy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -205,7 +206,7 @@ export function Comments({ file, onClose }: { file: FileItem; onClose: () => voi
           }}
         />
         <button className="btn primary small" onClick={send} disabled={!text.trim() || busy || !online}>
-          {busy ? 'Sendet …' : 'Senden'}
+          {busy ? tr('Sendet …') : tr('Senden')}
         </button>
       </div>
     </section>
@@ -235,7 +236,7 @@ export function CommentsToggle({ file, initialOpen = false }: { file: FileItem; 
   if (open) return <Comments file={file} onClose={() => setOpen(false)} />;
   const info = commentInfo(file.id);
   return (
-    <button className="comment-fab" aria-label="Kommentare" title="Kommentare" onClick={() => setOpen(true)}>
+    <button className="comment-fab" aria-label={tr('Kommentare')} title={tr('Kommentare')} onClick={() => setOpen(true)}>
       <Icon name="comment" size={26} />
       {info.count > 0 && <span className={`count-badge${info.unread ? ' unread' : ''}`}>{info.count}</span>}
     </button>

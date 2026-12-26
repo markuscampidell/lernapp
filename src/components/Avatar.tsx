@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useLibrary } from '../state/Library';
 import { openLightbox } from './Lightbox';
+import { tr } from '../i18n';
 
 /**
  * Profilbild einer Person – oder ihr Anfangsbuchstabe. children ersetzt beides (z. B. ein Häkchen bei Auswahl).
@@ -17,15 +18,15 @@ export function Avatar({ id, name, size, children, expand }: { id: string | null
     const open = (e: React.SyntheticEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      openLightbox({ src: shown, alt: `Profilbild von ${label}`, round: true });
+      openLightbox({ src: shown, alt: tr('Profilbild von {0}', label), round: true });
     };
     return (
       <span
         className={`${cls} zoomable`}
         role="button"
         tabIndex={0}
-        aria-label={`Profilbild von ${label} vergrößern`}
-        title="Vergrößern"
+        aria-label={tr('Profilbild von {0} vergrößern', label)}
+        title={tr('Vergrößern')}
         onClick={open}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open(e)}
       >

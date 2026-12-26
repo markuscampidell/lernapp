@@ -5,6 +5,7 @@ import { shuffled, type Card } from './format';
 import { MathText } from '../../components/MathText';
 import { ResultMeter } from '../../components/ResultMeter';
 import { nextDue, type Grade, type ProgressMap } from './progress';
+import { tr } from '../../i18n';
 
 interface Round {
   /** Noch nicht gezeigte Karten; die erste ist die aktuelle. Jede Karte kommt pro Runde genau einmal dran. */
@@ -20,9 +21,9 @@ interface Round {
 
 const formatIn = (ms: number) => {
   const days = Math.round((ms - Date.now()) / 86_400_000);
-  if (days <= 0) return 'heute';
-  if (days === 1) return 'morgen';
-  return `in ${days} Tagen`;
+  if (days <= 0) return tr('heute');
+  if (days === 1) return tr('morgen');
+  return tr('in {0} Tagen', days);
 };
 
 /**
@@ -116,14 +117,15 @@ export function CardsStudy({
   return (
     <StudyScreen
       title={title}
-      subtitle={done ? 'Fertig' : review ? `Wiederholen · noch ${round.queue.length}` : `Karte ${shown + 1} von ${total} · ${round.known} gewusst`}
+      subtitle={done ? tr('Fertig') : review ? tr('Wiederholen · noch {0}', round.queue.length) : tr('Karte {0} von {1} · {2} gewusst', shown + 1, total, round.known)}
       onClose={onClose}
       actions={
+        
         <>
-          <button className={`icon-btn toggle${mix ? ' on' : ''}`} aria-pressed={mix} aria-label="Mischen" title="Mischen" onClick={() => setMix(!mix)}>
+          <button className={`icon-btn toggle${mix ? ' on' : ''}`} aria-pressed={mix} aria-label={tr('Mischen')} title={tr('Mischen')} onClick={() => setMix(!mix)}>
             <Icon name="shuffle" />
           </button>
-          <button className={`icon-btn toggle${reverse ? ' on' : ''}`} aria-pressed={reverse} aria-label="Rückseite zuerst" title="Rückseite zuerst" onClick={() => setReverse(!reverse)}>
+          <button className={`icon-btn toggle${reverse ? ' on' : ''}`} aria-pressed={reverse} aria-label={tr('Rückseite zuerst')} title={tr('Rückseite zuerst')} onClick={() => setReverse(!reverse)}>
             <Icon name="swap" />
           </button>
         </>
@@ -135,75 +137,73 @@ export function CardsStudy({
         {done && review ? (
           <div className="card study-done">
             <p className="study-big">🎉</p>
-            <h2>Für heute geschafft!</h2>
+            <h2>{tr('Für heute geschafft!')}</h2>
             <p className="muted">
-              {round.known} {round.known === 1 ? 'Karte' : 'Karten'} wiederholt
-              {round.again > 0 ? ` – ${round.again}× „Nochmal“.` : '.'}
-              {next ? ` Nächste Wiederholung: ${formatIn(next)}.` : ''}
+              {tr('{0} {1} wiederholt{2}{3}', round.known, round.known === 1 ? tr('Karte##1') : tr('Karten##n'), round.again > 0 ? tr(' – {0}× „Nochmal“.', round.again) : '.', next ? tr(' Nächste Wiederholung: {0}.', formatIn(next)) : '')}
             </p>
             <div className="input-row wrap center">
               <button className="btn primary" onClick={onClose}>
-                Fertig
+                {tr('Fertig')}
               </button>
             </div>
           </div>
         ) : done ? (
           <div className="card study-done">
             <p className="study-big">🎉</p>
-            <h2>Geschafft!</h2>
+            <h2>{tr('Geschafft!')}</h2>
             <p className="muted">
-              {total} {total === 1 ? 'Karte' : 'Karten'} gelernt
-              {hard.length > 0 ? ` – ${round.known} gewusst, ${hard.length} zum Wiederholen.` : ' – alle gewusst.'}
+              {tr('{0} {1} gelernt{2}', total, total === 1 ? tr('Karte##1') : tr('Karten##n'), hard.length > 0 ? tr(' – {0} gewusst, {1} zum Wiederholen.', round.known, hard.length) : tr(' – alle gewusst.'))}
             </p>
             <div className="input-row wrap center">
               {hard.length > 0 && (
                 <button className="btn primary" onClick={() => (only?.join() === hard.join() ? setRound(makeRound(hard)) : setOnly(hard))}>
-                  Nur die schweren ({hard.length})
+                  {tr('Nur die schweren ({0})', hard.length)}
                 </button>
               )}
               <button className={`btn ${hard.length ? 'ghost' : 'primary'}`} onClick={() => (only ? setOnly(null) : setRound(makeRound()))}>
-                Alle nochmal
+                {tr('Alle nochmal')}
               </button>
               <button className="btn ghost" onClick={onClose}>
-                Fertig
+                {tr('Fertig')}
               </button>
             </div>
           </div>
         ) : (
+          
           <>
-            <button className={`flashcard${flipped ? ' flipped' : ''}`} onClick={() => setFlipped(!flipped)} aria-label={flipped ? 'Rückseite – tippen zum Umdrehen' : 'Vorderseite – tippen zum Umdrehen'}>
+            <button className={`flashcard${flipped ? ' flipped' : ''}`} onClick={() => setFlipped(!flipped)} aria-label={flipped ? tr('Rückseite – tippen zum Umdrehen') : tr('Vorderseite – tippen zum Umdrehen')}>
               <span className="flashcard-inner">
                 <span className="flashcard-face front">
-                  <span className="flashcard-label">{reverse ? 'Rückseite' : 'Vorderseite'}</span>
-                  <span className="flashcard-text">{a ? <MathText text={a} /> : <span className="muted">(leer)</span>}</span>
+                  <span className="flashcard-label">{reverse ? tr('Rückseite') : tr('Vorderseite')}</span>
+                  <span className="flashcard-text">{a ? <MathText text={a} /> : <span className="muted">{tr('(leer)')}</span>}</span>
                 </span>
                 <span className="flashcard-face back">
-                  <span className="flashcard-label">{reverse ? 'Vorderseite' : 'Rückseite'}</span>
-                  <span className="flashcard-text">{b ? <MathText text={b} /> : <span className="muted">(leer)</span>}</span>
+                  <span className="flashcard-label">{reverse ? tr('Vorderseite') : tr('Rückseite')}</span>
+                  <span className="flashcard-text">{b ? <MathText text={b} /> : <span className="muted">{tr('(leer)')}</span>}</span>
                 </span>
               </span>
             </button>
             {flipped ? (
               <div className="input-row grade-row">
-                <button className="btn ghost grow again-btn" onClick={() => answer('again')} title="Taste 1 / ←">
-                  Nochmal
+                <button className="btn ghost grow again-btn" onClick={() => answer('again')} title={tr('Taste 1 / ←')}>
+                  {tr('Nochmal')}
                 </button>
-                <button className="btn ghost grow hard-btn" onClick={() => answer('hard')} title="Taste 2 / ↓">
-                  Unsicher
+                <button className="btn ghost grow hard-btn" onClick={() => answer('hard')} title={tr('Taste 2 / ↓')}>
+                  {tr('Unsicher')}
                 </button>
-                <button className="btn primary grow" onClick={() => answer('good')} title="Taste 3 / →">
-                  <Icon name="check" size={18} /> Gewusst
+                <button className="btn primary grow" onClick={() => answer('good')} title={tr('Taste 3 / →')}>
+                  <Icon name="check" size={18} />{' '}{tr('Gewusst')}
                 </button>
               </div>
             ) : (
               <button className="btn primary block" onClick={() => setFlipped(true)}>
-                Umdrehen
+                {tr('Umdrehen')}
               </button>
             )}
             <p className="muted small center-text">
               {review
-                ? 'Gewusst → kommt erst in ein paar Tagen wieder (immer seltener). Unsicher → morgen. Nochmal → gleich noch einmal.'
-                : 'Tippe auf die Karte zum Umdrehen. Jede Karte kommt einmal dran – „Nochmal“-Karten kannst du am Ende wiederholen.'}
+                ? tr('Gewusst → kommt erst in ein paar Tagen wieder (immer seltener). Unsicher → morgen. Nochmal → gleich noch einmal.')
+                : tr('Tippe auf die Karte zum Umdrehen. Jede Karte kommt einmal dran – „Nochmal“-Karten kannst du am Ende wiederholen.')}
             </p>
           </>
         )}

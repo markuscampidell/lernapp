@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon';
 import { TextLine } from '../../components/TextLine';
 import { FolderPicker } from '../../components/FolderPicker';
 import { fileKind, formatDate, formatSize, fullName, KIND_LABEL } from '../../lib/files';
+import { tr } from '../../i18n';
 
 /**
  * Details einer Datei (ⓘ): Name, Beschreibung, Ort, Rechte, Löschen.
@@ -36,7 +37,7 @@ export function FileEditorSheet({ file, onClose, onDeleted }: { file: FileItem; 
       onClose();
       after?.();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
       setBusy(false);
     }
   };
@@ -44,39 +45,41 @@ export function FileEditorSheet({ file, onClose, onDeleted }: { file: FileItem; 
     attempt(async () => {
       if (editable) await updateFile(file, { name, description, folderId });
     });
-  const remove = () => confirm(`„${fullName(file)}“ löschen?`) && attempt(() => deleteFile(file.id), onDeleted);
+  const remove = () => confirm(tr('„{0}“ löschen?', fullName(file))) && attempt(() => deleteFile(file.id), onDeleted);
 
   return (
+    
     <>
       <Sheet
-        title="Details"
+        title={tr('Details')}
         onClose={onClose}
         footer={
+          
           <>
             {canDelete && (
               <button className="btn ghost danger" onClick={remove} disabled={busy}>
-                <Icon name="trash" size={18} /> Löschen
+                <Icon name="trash" size={18} />{' '}{tr('Löschen')}
               </button>
             )}
             {showSave ? (
               <button className="btn primary grow" disabled={!name.trim() || busy} onClick={save}>
-                Speichern
+                {tr('Speichern')}
               </button>
             ) : (
               <button className="btn ghost grow" onClick={onClose}>
-                Schließen
+                {tr('Schließen')}
               </button>
             )}
           </>
         }
       >
         <p className="muted small details-meta">
-          {KIND_LABEL[kind]} · {formatSize(file.size)} · hinzugefügt am {formatDate(file.createdAt)}
-          {file.shareId && ` von ${file.createdBy === me?.id ? 'dir' : userName(file.createdBy)}`}
+          {tr('{0} · {1} · hinzugefügt am {2}', KIND_LABEL[kind], formatSize(file.size), formatDate(file.createdAt))}
+          {file.shareId && tr(' von {0}', file.createdBy === me?.id ? tr('dir') : userName(file.createdBy))}
         </p>
         <div className="field">
           <div className="field-label">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
           </div>
           <div className="input-row">
             <TextLine value={name} onChange={setName} maxLength={200} enterKeyHint="done" onEnter={() => name.trim() && editable && save()} disabled={!editable} />
@@ -85,36 +88,36 @@ export function FileEditorSheet({ file, onClose, onDeleted }: { file: FileItem; 
         </div>
         <div className="field">
           <div className="field-label">
-            <span>Beschreibung</span>
-            {editable && <span className="muted small">optional</span>}
+            <span>{tr('Beschreibung')}</span>
+            {editable && <span className="muted small">{tr('optional')}</span>}
           </div>
           {editable ? (
             <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
           ) : (
-            <p className="pre-wrap">{description || <span className="muted">Keine Beschreibung</span>}</p>
+            <p className="pre-wrap">{description || <span className="muted">{tr('Keine Beschreibung')}</span>}</p>
           )}
         </div>
         <div className="field">
           <div className="field-label">
-            <span>Ordner</span>
+            <span>{tr('Ordner##einer')}</span>
           </div>
           <button className="card card-btn row-card" onClick={() => setPicking(true)} disabled={!editable}>
             <Icon name="folder" />
             <div className="card-main">
               <span className="wrap-text">{pathOf(folders, folderId).map((p) => p.name).join(' / ')}</span>
             </div>
-            {editable && <span className="link">Verschieben</span>}
+            {editable && <span className="link">{tr('Verschieben')}</span>}
           </button>
         </div>
-        <DetailsLockNotice {...lock} noun="dieser Datei" />
+        <DetailsLockNotice {...lock} noun={tr('dieser Datei')} />
         {!editable && file.shareId && !lock.locked && (
-          <p className="muted small">{online ? 'Du darfst diese Datei nur ansehen.' : 'Offline – Änderungen sind gerade nicht möglich.'}</p>
+          <p className="muted small">{online ? tr('Du darfst diese Datei nur ansehen.') : tr('Offline – Änderungen sind gerade nicht möglich.')}</p>
         )}
         {err && <p className="notice critical">{err}</p>}
       </Sheet>
       {picking && (
         <FolderPicker
-          title="Verschieben nach"
+          title={tr('Verschieben nach')}
           startId={folderId}
           isDisabled={(id) => id !== file.folderId && !!moveProblem([], [file.id], id)}
           onPick={(id) => {

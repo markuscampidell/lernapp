@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import type { Profile } from '../../cloud/remote';
 import { SearchBox } from '../../components/SearchBox';
 import { Icon } from '../../components/Icon';
+import { LOCALE, tr } from '../../i18n';
 
 /** Personen (Benutzernamen) auswählen. */
 export function UserPicker({ profiles, exclude, selected, onChange }: { profiles: Profile[]; exclude: Set<string>; selected: Set<string>; onChange: (s: Set<string>) => void }) {
@@ -11,7 +12,7 @@ export function UserPicker({ profiles, exclude, selected, onChange }: { profiles
     const q = query.trim().toLowerCase();
     return profiles
       .filter((p) => !exclude.has(p.id) && (!q || p.username.toLowerCase().includes(q)))
-      .sort((a, b) => a.username.localeCompare(b.username, 'de', { sensitivity: 'base' }));
+      .sort((a, b) => a.username.localeCompare(b.username, LOCALE, { sensitivity: 'base' }));
   }, [profiles, exclude, query]);
 
   const toggle = (id: string) => {
@@ -23,9 +24,9 @@ export function UserPicker({ profiles, exclude, selected, onChange }: { profiles
 
   return (
     <div className="stack">
-      <SearchBox value={query} onChange={setQuery} placeholder="Benutzername suchen" />
+      <SearchBox value={query} onChange={setQuery} placeholder={tr('Benutzername suchen')} />
       {list.length === 0 ? (
-        <p className="muted small">{query ? 'Niemand gefunden.' : 'Es gibt noch keine weiteren Personen. Sie müssen sich zuerst registrieren.'}</p>
+        <p className="muted small">{query ? tr('Niemand gefunden.') : tr('Es gibt noch keine weiteren Personen. Sie müssen sich zuerst registrieren.')}</p>
       ) : (
         <div className="people people-scroll">
           {list.map((p) => (

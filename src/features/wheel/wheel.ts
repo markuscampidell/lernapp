@@ -1,6 +1,7 @@
 // Glücksrad: eigene Lern-Datei (JSON) und eingebettet in Text-Dokumente (<figure class="wheel" data-wheel="…">).
 import { newId } from '../../lib/id';
 import { PALETTE } from '../charts/chart';
+import { tr } from '../../i18n';
 
 export const WHEEL_EXT = 'gluecksrad';
 export const WHEEL_MIME = 'application/vnd.lernapp.gluecksrad+json';
@@ -27,7 +28,7 @@ export const emptyWheel = (): Wheel => ({
   type: 'lernapp-gluecksrad',
   version: 1,
   title: '',
-  entries: [newEntry('Ja'), newEntry('Nein'), newEntry('Vielleicht')],
+  entries: [newEntry(tr('Ja')), newEntry(tr('Nein')), newEntry(tr('Vielleicht'))],
   removePicked: false,
 });
 
@@ -61,7 +62,7 @@ export function parseWheel(input: string | unknown): Wheel {
 export const cleanWheel = (w: Wheel): Wheel => ({ ...w, title: w.title.trim(), entries: w.entries.filter((e) => e.label.trim()).map((e) => ({ ...e, label: e.label.trim() })) });
 export const wheelJson = (w: Wheel) => JSON.stringify(cleanWheel(w));
 export const wheelBlob = (w: Wheel) => new Blob([JSON.stringify(cleanWheel(w), null, 1)], { type: WHEEL_MIME });
-export const wheelText = (w: Wheel) => `Glücksrad: ${w.title.trim() || w.entries.map((e) => e.label).filter(Boolean).slice(0, 3).join(', ') || 'Glücksrad'}`;
+export const wheelText = (w: Wheel) => tr('Glücksrad: {0}', w.title.trim() || w.entries.map((e) => e.label).filter(Boolean).slice(0, 3).join(', ') || tr('Glücksrad'));
 
 // ---------- Text-Eingabe: ein Eintrag pro Zeile, optional „×2“ für doppelte Größe ----------
 export const entriesToText = (entries: WheelEntry[]) => entries.map((e) => (e.weight > 1 ? `${e.label} ×${e.weight}` : e.label)).join('\n');
@@ -144,7 +145,7 @@ export function frameSvg(edge = 'var(--surface)', text = 'var(--text)'): string 
 }
 
 const svgOpen = (bg = '') =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="Glücksrad">${bg}`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="${tr('Glücksrad')}">${bg}`;
 
 /** Ganzes Rad als statisches SVG (Editor-Vorschau im Dokument). */
 export function wheelSvg(w: Wheel): string {

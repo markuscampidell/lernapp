@@ -11,6 +11,7 @@ import { DetailsButton } from '../study/DetailsButton';
 import { useDraft } from '../drafts/useDraft';
 import { DraftNotices } from '../drafts/DraftNotice';
 import type { Draft } from '../../storage/drafts';
+import { tr } from '../../i18n';
 
 /** Größer als das wird eine Textdatei nicht im Editor geöffnet (sonst wird das Textfeld zäh). */
 export const MAX_NOTE_EDIT = 512 * 1024;
@@ -28,7 +29,7 @@ export function NoteSheet({ folderId, initialName, initialDescription, initialTe
   const dirty = !!restore || text.trim() !== (initialText ?? '').trim() || name.trim() !== (initialName ?? '').trim();
   const draft = useDraft({ kind: 'note', folderId, restore, dirty, snapshot: () => ({ name, description, data: text }) });
   const close = () => {
-    if (dirty && !busy && !confirm('Notiz verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Notiz verwerfen?'))) return;
     draft.discard();
     onClose();
   };
@@ -36,45 +37,45 @@ export function NoteSheet({ folderId, initialName, initialDescription, initialTe
   const save = async () => {
     setBusy(true);
     setErr(null);
-    const title = name.trim() || 'Notiz';
+    const title = name.trim() || tr('Notiz');
     const file = new File([text], `${title}.txt`, { type: 'text/plain' });
     try {
       await addFiles(folderId, [{ file, filename: file.name, name: title, description }]);
       draft.saved();
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
+      setErr(e instanceof Error ? e.message : tr('Speichern fehlgeschlagen.'));
       setBusy(false);
     }
   };
 
   return (
     <Sheet
-      title="Neue Notiz"
+      title={tr('Neue Notiz')}
       onClose={close}
       footer={
         <button className="btn primary grow" disabled={!text.trim() || busy} onClick={save}>
-          Speichern
+          {tr('Speichern')}
         </button>
       }
     >
       <DraftNotices draft={draft} onClose={onClose} />
       <div className="field">
         <div className="field-label">
-          <span>Name</span>
+          <span>{tr('Name')}</span>
         </div>
-        <TextLine autoFocus value={name} onChange={setName} placeholder="z. B. Zusammenfassung Kapitel 2" enterKeyHint="next" />
+        <TextLine autoFocus value={name} onChange={setName} placeholder={tr('z. B. Zusammenfassung Kapitel 2')} enterKeyHint="next" />
       </div>
       <div className="field">
         <div className="field-label">
-          <span>Beschreibung</span>
-          <span className="muted small">optional</span>
+          <span>{tr('Beschreibung')}</span>
+          <span className="muted small">{tr('optional')}</span>
         </div>
         <TextLine value={description} onChange={setDescription} enterKeyHint="next" />
       </div>
       <div className="field">
         <div className="field-label">
-          <span>Text</span>
+          <span>{tr('Text')}</span>
         </div>
         <textarea rows={10} value={text} onChange={(e) => setText(e.target.value)} />
       </div>
@@ -94,12 +95,12 @@ export function NoteEditor({ file, initial, initialName, initialDescription, res
   const draft = useDraft({ kind: 'note', file, restore, dirty, snapshot: () => ({ name, description, data: text }) });
 
   const close = () => {
-    if (dirty && !busy && !confirm('Änderungen verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Änderungen verwerfen?'))) return;
     draft.discard();
     onClose();
   };
   const submit = async () => {
-    if (!name.trim()) return setErr('Gib der Notiz einen Namen.');
+    if (!name.trim()) return setErr(tr('Gib der Notiz einen Namen.'));
     if (await save(name, new Blob([text], { type: file.mime || 'text/plain' }), description)) (draft.saved(), onClose());
   };
 
@@ -108,13 +109,14 @@ export function NoteEditor({ file, initial, initialName, initialDescription, res
       notice={<DraftNotices draft={draft} onClose={onClose} />}
       onLockClose={onClose}
       editing={file}
-      title="Notiz bearbeiten"
+      title={tr('Notiz bearbeiten')}
       onClose={close}
       actions={
+        
         <>
           <DetailsButton file={file} onRenamed={setName} onDeleted={onClose} />
           <button className="btn primary small" onClick={submit} disabled={busy}>
-            {busy ? 'Speichert …' : 'Speichern'}
+            {busy ? tr('Speichert …') : tr('Speichern')}
           </button>
         </>
       }
@@ -122,14 +124,14 @@ export function NoteEditor({ file, initial, initialName, initialDescription, res
       <div className="study-form">
         <div className="field">
           <div className="field-label">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
           </div>
-          <TextLine value={name} onChange={setName} placeholder="z. B. Zusammenfassung Kapitel 2" maxLength={120} />
+          <TextLine value={name} onChange={setName} placeholder={tr('z. B. Zusammenfassung Kapitel 2')} maxLength={120} />
         </div>
         <DescriptionField value={description} onChange={setDescription} />
         <div className="field">
           <div className="field-label">
-            <span>Text</span>
+            <span>{tr('Text')}</span>
           </div>
           <textarea className="note-text" rows={16} value={text} onChange={(e) => setText(e.target.value)} autoFocus />
         </div>
@@ -145,10 +147,11 @@ export function NotePanel({ file, text }: { file: FileItem; text: string }) {
   const [edit, setEdit] = useState(false);
   const editable = canModify(file) && (!file.shareId || online) && file.size <= MAX_NOTE_EDIT;
   return (
+    
     <>
       {editable && (
         <SideRail>
-          <RailButton primary icon="edit" label="Bearbeiten" onClick={() => setEdit(true)} />
+          <RailButton primary icon="edit" label={tr('Bearbeiten')} onClick={() => setEdit(true)} />
         </SideRail>
       )}
       <pre className="viewer-text">{text}</pre>

@@ -4,14 +4,15 @@ import { useLibrary } from '../../state/Library';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
 import { describe } from './diff';
+import { tr } from '../../i18n';
 
 const ago = (iso: string) => {
   const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
-  if (min < 60) return min <= 1 ? 'gerade eben' : `vor ${min} Min.`;
+  if (min < 60) return min <= 1 ? tr('gerade eben') : tr('vor {0} Min.', min);
   const h = Math.round(min / 60);
-  if (h < 24) return `vor ${h} Std.`;
+  if (h < 24) return tr('vor {0} Std.', h);
   const d = Math.round(h / 24);
-  return d === 1 ? 'gestern' : `vor ${d} Tagen`;
+  return d === 1 ? tr('gestern') : tr('vor {0} Tagen', d);
 };
 
 /** Beim Öffnen einmal zeigen, was andere seit dem letzten Mal geändert haben – danach gilt es als gesehen. */
@@ -27,7 +28,7 @@ export function ChangesBanner({ file }: { file: FileItem }) {
   return (
     <div className="card changes-banner" role="status">
       <strong className="changes-title">
-        <Icon name="edit" size={16} /> Seit du zuletzt hier warst
+        <Icon name="edit" size={16} />{' '}{tr('Seit du zuletzt hier warst')}
       </strong>
       {changes.map((c) => (
         <div key={c.userId ?? '?'} className="changes-row">

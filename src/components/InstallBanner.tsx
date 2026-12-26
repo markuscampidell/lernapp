@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tr } from '../i18n';
 
 // Chrome/Edge/Samsung lösen dieses Ereignis aus, wenn die App installierbar ist. Es kann vor React
 // feuern, daher wird es beim Laden des Moduls abgefangen und später an das Banner übergeben.
@@ -67,26 +68,27 @@ export function InstallBanner() {
   let body: React.ReactNode = null;
   if (deferred) {
     body = (
+      
       <>
-        <span className="grow">Lernapp auf diesem Gerät installieren – schneller Zugriff, auch offline.</span>
+        <span className="grow">{tr('Lernapp auf diesem Gerät installieren – schneller Zugriff, auch offline.')}</span>
         <button className="btn primary small" onClick={install}>
-          App installieren
+          {tr('App installieren')}
         </button>
       </>
     );
   } else if (isIOS()) {
     body = (
       <span className="grow">
-        App installieren: Tippe auf <ShareGlyph /> <strong>Teilen</strong>, dann <strong>Zum Home-Bildschirm</strong>.
+        {tr('App installieren: Tippe auf')}{' '}<ShareGlyph /> <strong>{tr('Teilen')}</strong>{tr(', dann')}{' '}<strong>{tr('Zum Home-Bildschirm')}</strong>.
       </span>
     );
   }
   if (!body) return null;
 
   return (
-    <div className="install-banner" role="region" aria-label="App installieren">
+    <div className="install-banner" role="region" aria-label={tr('App installieren')}>
       {body}
-      <button className="install-close" aria-label="Ausblenden" onClick={dismiss}>
+      <button className="install-close" aria-label={tr('Ausblenden')} onClick={dismiss}>
         ×
       </button>
     </div>

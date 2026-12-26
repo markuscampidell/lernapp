@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { tr } from '../../i18n';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
@@ -62,7 +63,7 @@ export function PdfView({ blob }: { blob: Blob }) {
         canvases.current = hs.map((_, i) => {
           const c = document.createElement('canvas');
           c.className = 'pdf-page';
-          c.setAttribute('aria-label', `Seite ${i + 1}`);
+          c.setAttribute('aria-label', tr('Seite {0}', i + 1));
           return c;
         });
         renderedAt.current = hs.map(() => 0);
@@ -71,7 +72,7 @@ export function PdfView({ blob }: { blob: Blob }) {
         setState({ pages: doc.numPages });
       } catch (e) {
         console.error(e);
-        if (!cancelled) setState({ pages: 0, error: 'Dieses PDF kann hier nicht angezeigt werden. Öffne es mit einer anderen App.' });
+        if (!cancelled) setState({ pages: 0, error: tr('Dieses PDF kann hier nicht angezeigt werden. Öffne es mit einer anderen App.') });
       }
     })();
     return () => {
@@ -260,10 +261,10 @@ export function PdfView({ blob }: { blob: Blob }) {
         {state?.error ? (
           <p className="notice">{state.error}</p>
         ) : !state ? (
-          <p className="muted">PDF wird geladen …</p>
+          <p className="muted">{tr('PDF wird geladen …')}</p>
         ) : (
           <p className="muted small pdf-count">
-            {state.pages} Seite{state.pages === 1 ? '' : 'n'}
+            {state.pages} {state.pages === 1 ? tr('Seite##1') : tr('Seiten##n')}
           </p>
         )}
         <div className="pdf-sizer" ref={sizer} style={{ width: fitW * s, height: totalH * s }}>
@@ -272,13 +273,13 @@ export function PdfView({ blob }: { blob: Blob }) {
       </div>
       {state && !state.error && (
         <div className="zoom-ctl" data-no-swipe>
-          <button type="button" className="icon-btn small" onClick={() => zoomTo(sRef.current / 1.25)} aria-label="Verkleinern" title="Verkleinern" disabled={s <= MIN_ZOOM}>
+          <button type="button" className="icon-btn small" onClick={() => zoomTo(sRef.current / 1.25)} aria-label={tr('Verkleinern')} title={tr('Verkleinern')} disabled={s <= MIN_ZOOM}>
             <Icon name="minus" size={18} />
           </button>
-          <button type="button" className="zoom-val" onClick={() => zoomTo(1)} title="An Breite anpassen">
+          <button type="button" className="zoom-val" onClick={() => zoomTo(1)} title={tr('An Breite anpassen')}>
             {Math.round(s * 100)} %
           </button>
-          <button type="button" className="icon-btn small" onClick={() => zoomTo(sRef.current * 1.25)} aria-label="Vergrößern" title="Vergrößern" disabled={s >= MAX_ZOOM}>
+          <button type="button" className="icon-btn small" onClick={() => zoomTo(sRef.current * 1.25)} aria-label={tr('Vergrößern')} title={tr('Vergrößern')} disabled={s >= MAX_ZOOM}>
             <Icon name="plus" size={18} />
           </button>
         </div>

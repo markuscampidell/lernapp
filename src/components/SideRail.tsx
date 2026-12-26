@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './Icon';
+import { tr } from '../i18n';
 
 /** Platz für die Aktions-Knöpfe direkt unter der Kopfzeile einer geöffneten Datei (nur am Handy genutzt). */
 export const RailSlot = createContext<HTMLElement | null>(null);
@@ -26,7 +27,7 @@ export function SideRail({ children }: { children: ReactNode }) {
   const slot = useContext(RailSlot);
   const phone = usePhone();
   const rail = (
-    <div className={`side-rail${slot && phone ? ' in-slot' : ''}`} role="toolbar" aria-label="Aktionen">
+    <div className={`side-rail${slot && phone ? ' in-slot' : ''}`} role="toolbar" aria-label={tr('Aktionen')}>
       {children}
     </div>
   );

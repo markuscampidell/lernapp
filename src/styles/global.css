@@ -2209,6 +2209,9 @@ textarea.text-line.doc-title {
   opacity: 0.6;
   font-style: italic;
 }
+html:is([lang='en'], [lang='it']) .doc-editable span.math:empty::before {
+  content: 'Σ Formula';
+}
 .formula-bar {
   display: flex;
   flex-direction: column;

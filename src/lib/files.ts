@@ -1,4 +1,5 @@
 import type { FileItem } from '../domain/types';
+import { LOCALE, tr } from '../i18n';
 
 export type FileKind =
   | 'image'
@@ -55,22 +56,22 @@ export function kindOf(mime: string, ext: string): FileKind {
 }
 
 export const KIND_LABEL: Record<FileKind, string> = {
-  image: 'Bild',
-  pdf: 'PDF',
-  text: 'Text',
-  video: 'Video',
-  audio: 'Audio',
-  presentation: 'Präsentation',
-  document: 'Dokument',
-  spreadsheet: 'Tabelle',
-  archive: 'Archiv',
-  flashcards: 'Karteikarten',
-  quiz: 'Quiz',
-  richtext: 'Text-Dokument',
-  chart: 'Diagramm',
-  wheel: 'Glücksrad',
-  gaps: 'Lückentext',
-  other: 'Datei',
+  image: tr('Bild'),
+  pdf: tr('PDF'),
+  text: tr('Text'),
+  video: tr('Video'),
+  audio: tr('Audio'),
+  presentation: tr('Präsentation'),
+  document: tr('Dokument'),
+  spreadsheet: tr('Tabelle'),
+  archive: tr('Archiv'),
+  flashcards: tr('Karteikarten'),
+  quiz: tr('Quiz'),
+  richtext: tr('Text-Dokument'),
+  chart: tr('Diagramm'),
+  wheel: tr('Glücksrad'),
+  gaps: tr('Lückentext'),
+  other: tr('Datei'),
 };
 
 export const fileKind = (f: Pick<FileItem, 'mime' | 'ext'>) => kindOf(f.mime, f.ext);
@@ -97,11 +98,11 @@ export function formatSize(bytes: number): string {
     v /= 1024;
     u++;
   }
-  return `${v.toLocaleString('de-DE', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${units[u]}`;
+  return `${v.toLocaleString(LOCALE, { maximumFractionDigits: v < 10 ? 1 : 0 })} ${units[u]}`;
 }
 
 export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  new Date(iso).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 /** Verkleinert ein Bild zu einem JPEG (für Vorschaubilder). Gibt undefined zurück, wenn der Browser das Format nicht lesen kann. */
 export async function makeThumbnail(blob: Blob, max = 320): Promise<Blob | undefined> {

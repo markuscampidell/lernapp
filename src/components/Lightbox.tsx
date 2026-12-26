@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from './Icon';
 import { useBackToClose } from '../lib/router';
 import { loadBlob } from '../storage/blobs';
+import { tr } from '../i18n';
 
 export interface LightboxItem {
   /** Sofort anzeigbares Bild (z. B. Vorschau). */
@@ -181,8 +182,8 @@ function Lightbox({ item, onClose }: { item: LightboxItem; onClose: () => void }
   };
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={item.alt || 'Bild'} data-no-swipe>
-      <button className="icon-btn lightbox-close" onClick={onClose} aria-label="Schließen" title="Schließen">
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={item.alt || tr('Bild')} data-no-swipe>
+      <button className="icon-btn lightbox-close" onClick={onClose} aria-label={tr('Schließen')} title={tr('Schließen')}>
         <Icon name="close" />
       </button>
       <div

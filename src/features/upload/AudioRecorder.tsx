@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '../../components/Sheet';
 import { Icon } from '../../components/Icon';
+import { tr } from '../../i18n';
 
 /** Mögliche Formate, das erste, das der Browser kann, wird genommen (Safari: mp4, sonst webm/ogg). */
 const TYPES: [string, string][] = [
@@ -51,13 +52,13 @@ export function AudioRecorder({ onDone, onClose }: { onDone: (file: File) => voi
   const start = async () => {
     setErr(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setErr('Dieser Browser kann kein Audio aufnehmen.');
+      setErr(tr('Dieser Browser kann kein Audio aufnehmen.'));
       return;
     }
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setErr('Kein Zugriff aufs Mikrofon. Erlaube es in den Einstellungen des Browsers bzw. Geräts.');
+      setErr(tr('Kein Zugriff aufs Mikrofon. Erlaube es in den Einstellungen des Browsers bzw. Geräts.'));
       return;
     }
     const [mime, ext] = TYPES.find(([t]) => MediaRecorder.isTypeSupported(t)) ?? ['', 'weba'];
@@ -68,7 +69,7 @@ export function AudioRecorder({ onDone, onClose }: { onDone: (file: File) => voi
       release();
       const type = (r.mimeType || mime || 'audio/webm').split(';')[0];
       const d = new Date();
-      const name = `Aufnahme ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}.${type === 'audio/mp4' ? 'm4a' : ext}`;
+      const name = tr('Aufnahme {0}-{1}-{2} {3}-{4}.{5}', d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate()), pad(d.getHours()), pad(d.getMinutes()), type === 'audio/mp4' ? 'm4a' : ext);
       const file = new File(chunks, name, { type });
       setResult({ file, url: URL.createObjectURL(file) });
       setState('done');
@@ -88,22 +89,23 @@ export function AudioRecorder({ onDone, onClose }: { onDone: (file: File) => voi
   };
 
   const close = () => {
-    if (state === 'recording' && !confirm('Aufnahme verwerfen?')) return;
+    if (state === 'recording' && !confirm(tr('Aufnahme verwerfen?'))) return;
     onClose();
   };
 
   return (
     <Sheet
-      title="Audio aufnehmen"
+      title={tr('Audio aufnehmen')}
       onClose={close}
       footer={
         state === 'done' && result ? (
+          
           <>
             <button className="btn ghost" onClick={again}>
-              <Icon name="mic" size={18} /> Neu
+              <Icon name="mic" size={18} />{' '}{tr('Neu')}
             </button>
             <button className="btn primary grow" onClick={() => onDone(result.file)}>
-              Weiter
+              {tr('Weiter')}
             </button>
           </>
         ) : undefined
@@ -113,14 +115,15 @@ export function AudioRecorder({ onDone, onClose }: { onDone: (file: File) => voi
         {state === 'done' && result ? (
           <audio className="recorder-audio" src={result.url} controls />
         ) : (
+          
           <>
             <span className={`recorder-time${state === 'recording' ? ' on' : ''}`}>{clock(secs)}</span>
             {state === 'recording' ? (
-              <button className="recorder-btn stop" onClick={stop} aria-label="Aufnahme beenden" title="Beenden">
+              <button className="recorder-btn stop" onClick={stop} aria-label={tr('Aufnahme beenden')} title={tr('Beenden')}>
                 <Icon name="stop" size={30} />
               </button>
             ) : (
-              <button className="recorder-btn" onClick={start} aria-label="Aufnahme starten" title="Aufnehmen">
+              <button className="recorder-btn" onClick={start} aria-label={tr('Aufnahme starten')} title={tr('Aufnehmen')}>
                 <Icon name="mic" size={30} />
               </button>
             )}

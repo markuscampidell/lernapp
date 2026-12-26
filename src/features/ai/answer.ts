@@ -2,6 +2,7 @@
 // KIs halten sich selten 100 % an ein Format: Sie packen JSON in ```-Blöcke, schreiben Sätze davor/danach,
 // lassen Kommas stehen oder vergessen, in LaTeX-Formeln den Backslash zu verdoppeln. Das wird hier repariert.
 import { parseMath } from '../../lib/math';
+import { tr } from '../../i18n';
 
 /** Text zwischen dem ersten ```-Block (falls vorhanden), sonst der ganze Text. */
 export function unfence(text: string): string {
@@ -133,8 +134,8 @@ export function extractJson(text: string): Record<string, unknown> {
   };
   const found = tryFrom(body) ?? tryFrom(text);
   if (!found) {
-    if (!/[{}]/.test(text)) throw new Error('In der Antwort steht kein JSON. Kopiere die komplette Antwort der KI (am besten mit dem „Kopieren“-Knopf am Codeblock).');
-    throw new Error('Das JSON in der Antwort ist unvollständig oder kaputt. Ist die Antwort vielleicht abgeschnitten? Bitte die KI: „Schick das JSON nochmal vollständig in einem Codeblock.“');
+    if (!/[{}]/.test(text)) throw new Error(tr('In der Antwort steht kein JSON. Kopiere die komplette Antwort der KI (am besten mit dem „Kopieren“-Knopf am Codeblock).'));
+    throw new Error(tr('Das JSON in der Antwort ist unvollständig oder kaputt. Ist die Antwort vielleicht abgeschnitten? Bitte die KI: „Schick das JSON nochmal vollständig in einem Codeblock.“'));
   }
   return found;
 }

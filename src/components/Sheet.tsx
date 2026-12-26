@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useBackToClose } from '../lib/router';
+import { tr } from '../i18n';
 
 interface SheetProps {
   title: string;
@@ -33,7 +34,7 @@ export function Sheet({ title, onClose, children, footer, leading, pinned }: She
         <header className="sheet-header">
           {leading}
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Schließen">
+          <button className="icon-btn" onClick={onClose} aria-label={tr('Schließen')}>
             <Icon name="close" />
           </button>
         </header>

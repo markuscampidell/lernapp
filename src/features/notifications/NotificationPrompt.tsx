@@ -3,6 +3,7 @@ import { useAuth } from '../../cloud/auth';
 import { enablePush, pushState } from '../../cloud/push';
 import { Sheet } from '../../components/Sheet';
 import { Icon } from '../../components/Icon';
+import { tr } from '../../i18n';
 
 // Pro Gerät einmal fragen, ob man Benachrichtigungen möchte (danach nur noch über die Einstellungen).
 // v2: mit „Neues in geteilten Ordnern“ fragen wir alle, die noch nicht eingeschaltet haben, noch einmal.
@@ -61,7 +62,7 @@ export function NotificationPrompt() {
       close();
     } catch (e) {
       markAsked();
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
     } finally {
       setBusy(false);
     }
@@ -70,46 +71,46 @@ export function NotificationPrompt() {
   if (open === 'install')
     return (
       <Sheet
-        title="Benachrichtigungen"
+        title={tr('Benachrichtigungen')}
         onClose={close}
         footer={
           <button className="btn primary grow" onClick={close}>
-            Verstanden
+            {tr('Verstanden')}
           </button>
         }
       >
-        <p>Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir die Lernapp Benachrichtigungen schicken.</p>
+        <p>{tr('Damit du mitbekommst, wenn in euren Ordnern etwas Neues ist, kann dir die Lernapp Benachrichtigungen schicken.')}</p>
         <p>
-          Auf iPhone und iPad geht das nur in der installierten App: unten auf <strong>Teilen</strong> tippen →{' '}
-          <strong>„Zum Home-Bildschirm“</strong>, dann die Lernapp von dort öffnen. Dort wirst du noch einmal gefragt.
+          {tr('Auf iPhone und iPad geht das nur in der installierten App: unten auf')}{' '}<strong>{tr('Teilen')}</strong>{' '}{tr('tippen →')}{' '}
+          <strong>{tr('„Zum Home-Bildschirm“')}</strong>{tr(', dann die Lernapp von dort öffnen. Dort wirst du noch einmal gefragt.')}
         </p>
       </Sheet>
     );
 
   return (
     <Sheet
-      title="Benachrichtigungen"
+      title={tr('Benachrichtigungen')}
       onClose={close}
       footer={
         <div className="input-row wrap">
           <button className="btn ghost" onClick={close} disabled={busy}>
-            {err ? 'Schließen' : 'Nein, danke'}
+            {err ? tr('Schließen') : tr('Nein, danke')}
           </button>
           {!err && (
             <button className="btn primary" onClick={yes} disabled={busy}>
-              <Icon name="check" size={18} /> Ja, einschalten
+              <Icon name="check" size={18} />{' '}{tr('Ja, einschalten')}
             </button>
           )}
         </div>
       }
     >
-      <p>Möchtest du auf diesem Gerät benachrichtigt werden, wenn</p>
+      <p>{tr('Möchtest du auf diesem Gerät benachrichtigt werden, wenn')}</p>
       <ul>
-        <li>jemand etwas Neues in einen eurer Ordner legt (z. B. eine Zusammenfassung oder Infos),</li>
-        <li>jemand deine Dateien ändert, kommentiert oder dir antwortet,</li>
-        <li>jemand einen Ordner mit dir teilt?</li>
+        <li>{tr('jemand etwas Neues in einen eurer Ordner legt (z. B. eine Zusammenfassung oder Infos),')}</li>
+        <li>{tr('jemand deine Dateien ändert, kommentiert oder dir antwortet,')}</li>
+        <li>{tr('jemand einen Ordner mit dir teilt?')}</li>
       </ul>
-      <p className="muted small">Auch wenn die App geschlossen ist. Worüber genau, kannst du jederzeit unter Einstellungen → Benachrichtigungen auswählen.</p>
+      <p className="muted small">{tr('Auch wenn die App geschlossen ist. Worüber genau, kannst du jederzeit unter Einstellungen → Benachrichtigungen auswählen.')}</p>
       {err && <p className="notice critical">{err}</p>}
     </Sheet>
   );

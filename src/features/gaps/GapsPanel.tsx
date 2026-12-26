@@ -9,6 +9,7 @@ import { shuffled } from '../study/format';
 import { GapsEditor } from './GapsEditor';
 import { bankFor, judge, parseGapsDoc, segments, type GapMode, type GapsDoc, type Segment, type Verdict } from './gaps';
 import { ResultMeter } from '../../components/ResultMeter';
+import { tr } from '../../i18n';
 
 type Gap = Extract<Segment, { kind: 'gap' }>;
 
@@ -30,30 +31,30 @@ export function GapsPanel({ file, text }: { file: FileItem; text: string }) {
         </span>
         <div className="grow">
           <strong>
-            {n} {n === 1 ? 'Lücke' : 'Lücken'}
+            {n} {n === 1 ? tr('Lücke##1') : tr('Lücken##n')}
           </strong>
           {doc.distractors.length > 0 && (
             <span className="muted small block">
-              {doc.distractors.length} {doc.distractors.length === 1 ? 'Ablenkwort' : 'Ablenkwörter'}
+              {doc.distractors.length} {doc.distractors.length === 1 ? tr('Ablenkwort##1') : tr('Ablenkwörter##n')}
             </span>
           )}
         </div>
       </div>
       <SideRail>
-        <RailButton primary icon="play" label="Üben" onClick={() => setMode(doc.mode === 'type' ? 'type' : 'drag')} disabled={n === 0} />
-        {editable && <RailButton icon="edit" label="Bearbeiten" onClick={() => setMode('edit')} />}
+        <RailButton primary icon="play" label={tr('Üben')} onClick={() => setMode(doc.mode === 'type' ? 'type' : 'drag')} disabled={n === 0} />
+        {editable && <RailButton icon="edit" label={tr('Bearbeiten')} onClick={() => setMode('edit')} />}
       </SideRail>
       <div className="input-row wrap">
         <button className={`btn grow ${doc.mode === 'drag' ? 'primary' : 'ghost'}`} onClick={() => setMode('drag')} disabled={n === 0}>
-          <Icon name="gaps" size={18} /> Wörter einsetzen
+          <Icon name="gaps" size={18} />{' '}{tr('Wörter einsetzen')}
         </button>
         <button className={`btn grow ${doc.mode === 'type' ? 'primary' : 'ghost'}`} onClick={() => setMode('type')} disabled={n === 0}>
-          <Icon name="edit" size={18} /> Selbst schreiben
+          <Icon name="edit" size={18} />{' '}{tr('Selbst schreiben')}
         </button>
       </div>
       {n > 0 && (
         <div className="toggle-row small-toggle">
-          <span>Lösungen anzeigen</span>
+          <span>{tr('Lösungen anzeigen')}</span>
           <input type="checkbox" className="switch" checked={showAnswers} onChange={(e) => setShowAnswers(e.target.checked)} />
         </div>
       )}
@@ -67,12 +68,12 @@ export function GapsPanel({ file, text }: { file: FileItem; text: string }) {
                 {s.answers.join(' / ')}
               </span>
             ) : (
-              <span key={i} className="gap-blank" aria-label="Lücke" />
+              <span key={i} className="gap-blank" aria-label={tr('Lücke')} />
             ),
           )}
         </div>
       ) : (
-        <p className="muted center-text">Noch kein Text.</p>
+        <p className="muted center-text">{tr('Noch kein Text.')}</p>
       )}
       {(mode === 'drag' || mode === 'type') && <GapsPlay title={file.name} doc={doc} initialMode={mode} onClose={() => setMode(null)} />}
       {mode === 'edit' && <GapsEditor file={file} initial={doc} onClose={() => setMode(null)} />}
@@ -203,7 +204,7 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
             style={{ width: `${width}ch` }}
             value={values[g.id] ?? ''}
             disabled={checked}
-            aria-label="Lücke"
+            aria-label={tr('Lücke')}
             autoCapitalize="off"
             autoComplete="off"
             autoCorrect="off"
@@ -229,7 +230,7 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
           className={`gap-slot ${state}${token ? ' filled' : ''}${selGap === g.id ? ' selected' : ''}${selToken && !checked ? ' target' : ''}`}
           onClick={() => clickGap(g.id)}
           disabled={checked}
-          aria-label={token ? `Lücke: ${tokenText(token)} (antippen zum Entfernen)` : 'Leere Lücke'}
+          aria-label={token ? tr('Lücke: {0} (antippen zum Entfernen)', tokenText(token)) : tr('Leere Lücke')}
           onDragOver={(e) => !checked && e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -249,7 +250,7 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
   return (
     <StudyScreen
       title={title}
-      subtitle={mode === 'drag' ? 'Wörter einsetzen' : 'Selbst schreiben'}
+      subtitle={mode === 'drag' ? tr('Wörter einsetzen') : tr('Selbst schreiben')}
       onClose={onClose}
       actions={
         <button
@@ -258,9 +259,9 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
             setMode(mode === 'drag' ? 'type' : 'drag');
             restartAll();
           }}
-          title="Modus wechseln (startet neu)"
+          title={tr('Modus wechseln (startet neu)')}
         >
-          {mode === 'drag' ? 'Selbst schreiben' : 'Wörter einsetzen'}
+          {mode === 'drag' ? tr('Selbst schreiben') : tr('Wörter einsetzen')}
         </button>
       }
     >
@@ -271,8 +272,8 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
         />
         <p className="muted small">
           {mode === 'drag'
-            ? 'Tippe ein Wort an und dann die Lücke, in die es gehört (am PC kannst du es auch hineinziehen). Ein Wort in einer Lücke antippen schickt es zurück.'
-            : 'Schreib in jede Lücke das fehlende Wort. Groß-/Kleinschreibung ist egal; mit Enter geht’s zur nächsten Lücke.'}
+            ? tr('Tippe ein Wort an und dann die Lücke, in die es gehört (am PC kannst du es auch hineinziehen). Ein Wort in einer Lücke antippen schickt es zurück.')
+            : tr('Schreib in jede Lücke das fehlende Wort. Groß-/Kleinschreibung ist egal; mit Enter geht’s zur nächsten Lücke.')}
         </p>
 
         <div className="card gaps-text gaps-play pre-wrap">{segs.map((s, i) => (s.kind === 'text' ? <MathText key={i} text={s.text} /> : renderGap(s)))}</div>
@@ -289,9 +290,9 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
             }}
           >
             <button type="button" className="gap-bank-head" onClick={() => setBankOpen((o) => !o)} aria-expanded={bankOpen}>
-              <span className="muted small">{freeTokens.length === 0 ? 'Alle Wörter sind verteilt.' : `Wörter (${freeTokens.length})`}</span>
+              <span className="muted small">{freeTokens.length === 0 ? tr('Alle Wörter sind verteilt.') : tr('Wörter ({0})', freeTokens.length)}</span>
               <span className="gap-bank-toggle">
-                {bankOpen ? 'Einklappen' : 'Ausklappen'}
+                {bankOpen ? tr('Einklappen') : tr('Ausklappen')}
                 <Icon name="chevron" size={16} />
               </span>
             </button>
@@ -316,26 +317,26 @@ function GapsPlay({ title, doc, initialMode, onClose }: { title: string; doc: Ga
 
         {!checked ? (
           <button className="btn primary block" onClick={check} disabled={filled === 0}>
-            Prüfen ({filled}/{activeGaps.length} ausgefüllt)
+            {tr('Prüfen ({0}/{1} ausgefüllt)', filled, activeGaps.length)}
           </button>
         ) : (
           <div className="card study-done">
             <h2>
-              {right} von {activeGaps.length} richtig
+              {tr('{0} von {1} richtig', right, activeGaps.length)}
             </h2>
-            {almost > 0 && <p className="muted small">davon {almost} mit kleinem Tippfehler – die richtige Schreibweise steht daneben.</p>}
+            {almost > 0 && <p className="muted small">{tr('davon {0} mit kleinem Tippfehler – die richtige Schreibweise steht daneben.', almost)}</p>}
             {wrongIds.length === 0 && solved.size + activeGaps.length === allGaps.length && <p className="study-big">🏆</p>}
             <div className="input-row wrap center">
               {wrongIds.length > 0 && (
                 <button className="btn primary" onClick={repeatWrong}>
-                  Nur falsche wiederholen ({wrongIds.length})
+                  {tr('Nur falsche wiederholen ({0})', wrongIds.length)}
                 </button>
               )}
               <button className={`btn ${wrongIds.length ? 'ghost' : 'primary'}`} onClick={restartAll}>
-                Nochmal
+                {tr('Nochmal')}
               </button>
               <button className="btn ghost" onClick={onClose}>
-                Fertig
+                {tr('Fertig')}
               </button>
             </div>
           </div>

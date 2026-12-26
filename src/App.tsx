@@ -12,11 +12,12 @@ import { UploadView } from './features/upload/UploadView';
 import { SettingsView } from './features/settings/SettingsView';
 import { folderHash, navigate, useRoute, type Tab } from './lib/router';
 import { useLibrary } from './state/Library';
+import { tr } from './i18n';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'ordner', label: 'Ordner', icon: 'folder' },
-  { id: 'hochladen', label: 'Hochladen', icon: 'upload' },
-  { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
+  { id: 'ordner', label: tr('Ordner'), icon: 'folder' },
+  { id: 'hochladen', label: tr('Hochladen'), icon: 'upload' },
+  { id: 'einstellungen', label: tr('Einstellungen'), icon: 'settings' },
 ];
 
 export function App() {
@@ -66,7 +67,7 @@ export function App() {
 
   return (
     <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <nav className="nav" aria-label="Bereiche">
+      <nav className="nav" aria-label={tr('Bereiche')}>
         <div className="nav-brand">Lernapp</div>
         {TABS.map((t) => (
           <button
@@ -77,7 +78,7 @@ export function App() {
           >
             <span className="nav-icon">
               <Icon name={t.icon} size={22} />
-              {t.id === 'ordner' && unread.size > 0 && <span className="unread-dot" aria-label="Neues in geteilten Ordnern" />}
+              {t.id === 'ordner' && unread.size > 0 && <span className="unread-dot" aria-label={tr('Neues in geteilten Ordnern')} />}
             </span>
             <span>{t.label}</span>
           </button>
@@ -87,7 +88,7 @@ export function App() {
         <InstallBanner />
         {error && <div className="notice critical">{error}</div>}
         {!ready ? (
-          <p className="muted">Lädt …</p>
+          <p className="muted">{tr('Lädt …')}</p>
         ) : (
           <ErrorBoundary>
             <HandoverBanner />

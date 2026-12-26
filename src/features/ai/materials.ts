@@ -9,6 +9,7 @@ import { parseCards, parseQuiz } from '../study/format';
 import { parseChart } from '../charts/chart';
 import { parseWheel } from '../wheel/wheel';
 import { parseGapsDoc, solvedText } from '../gaps/gaps';
+import { LOCALE, tr } from '../../i18n';
 
 /** text = steht im Prompt · file = Datei direkt an die KI geben · skip = geht nicht (Video, Audio …) */
 export type MaterialRoute = 'text' | 'file' | 'skip';
@@ -57,25 +58,25 @@ export function routeGuess(f: FileItem): { route: MaterialRoute; label: string }
     case 'chart':
     case 'wheel':
     case 'gaps':
-      return { route: 'text', label: 'Text' };
+      return { route: 'text', label: tr('Text') };
     case 'pdf':
-      return { route: 'text', label: 'PDF' };
+      return { route: 'text', label: tr('PDF') };
     case 'document':
-      return ['docx', 'odt'].includes(ext(f)) ? { route: 'text', label: 'Dokument' } : { route: 'file', label: 'Dokument' };
+      return ['docx', 'odt'].includes(ext(f)) ? { route: 'text', label: tr('Dokument') } : { route: 'file', label: tr('Dokument') };
     case 'presentation':
-      return ['pptx', 'odp'].includes(ext(f)) ? { route: 'text', label: 'Präsentation' } : { route: 'file', label: 'Präsentation' };
+      return ['pptx', 'odp'].includes(ext(f)) ? { route: 'text', label: tr('Präsentation') } : { route: 'file', label: tr('Präsentation') };
     case 'spreadsheet':
-      return ext(f) === 'csv' ? { route: 'text', label: 'Tabelle' } : { route: 'file', label: 'Tabelle' };
+      return ext(f) === 'csv' ? { route: 'text', label: tr('Tabelle') } : { route: 'file', label: tr('Tabelle') };
     case 'image':
-      return ext(f) === 'svg' ? { route: 'skip', label: 'Grafik' } : { route: 'file', label: 'Bild' };
+      return ext(f) === 'svg' ? { route: 'skip', label: tr('Grafik') } : { route: 'file', label: tr('Bild') };
     case 'video':
-      return { route: 'skip', label: 'Video' };
+      return { route: 'skip', label: tr('Video') };
     case 'audio':
-      return { route: 'skip', label: 'Audio' };
+      return { route: 'skip', label: tr('Audio') };
     case 'archive':
-      return { route: 'skip', label: 'Archiv' };
+      return { route: 'skip', label: tr('Archiv') };
     default:
-      return { route: 'skip', label: 'Datei' };
+      return { route: 'skip', label: tr('Datei') };
   }
 }
 
@@ -130,7 +131,7 @@ class ImageCollector {
   get note(): string {
     if (!this.files.length) return '';
     const n = this.files.length;
-    return `${n} ${n === 1 ? 'Bild' : 'Bilder'} direkt an die KI${this.skipped ? ` (${this.skipped} weitere weggelassen)` : ''}`;
+    return tr('{0} {1} direkt an die KI{2}', n, n === 1 ? tr('Bild##1') : tr('Bilder##n'), this.skipped ? tr(' ({0} weitere weggelassen)', this.skipped) : '');
   }
 }
 
@@ -355,12 +356,12 @@ const quizText = (json: string) =>
 /** Datei laden und je nach Art Text auslesen oder als Datei für die KI bereitstellen. */
 export async function prepareMaterial(f: FileItem): Promise<Material> {
   const guess = routeGuess(f);
-  if (guess.route === 'skip') return { file: f, status: 'ready', route: 'skip', note: `${guess.label} – kann die KI hier nicht lesen` };
+  if (guess.route === 'skip') return { file: f, status: 'ready', route: 'skip', note: tr('{0} – kann die KI hier nicht lesen', guess.label) };
   const blob = await loadBlob(f.blobId);
-  if (!blob) return { file: f, status: 'error', route: guess.route, note: 'Konnte nicht geladen werden – bist du online?' };
+  if (!blob) return { file: f, status: 'error', route: guess.route, note: tr('Konnte nicht geladen werden – bist du online?') };
   const asFileObj = () => new File([blob], fullName(f), { type: f.mime || blob.type || 'application/octet-stream' });
   const asFile = (note: string): Material => ({ file: f, status: 'ready', route: 'file', blob: asFileObj(), note });
-  if (guess.route === 'file') return asFile(fileKind(f) === 'image' ? 'Bild – direkt an die KI geben' : `${guess.label} – direkt an die KI geben`);
+  if (guess.route === 'file') return asFile(fileKind(f) === 'image' ? tr('Bild – direkt an die KI geben') : tr('{0} – direkt an die KI geben', guess.label));
 
   const imgs = new ImageCollector(fullName(f).slice(0, 70));
   try {
@@ -370,7 +371,7 @@ export async function prepareMaterial(f: FileItem): Promise<Material> {
     const e = ext(f);
     if (k === 'pdf') {
       const r = await pdfText(blob);
-      if (r.scanned) return asFile('Scan (kein Text gefunden) – direkt an die KI geben');
+      if (r.scanned) return asFile(tr('Scan (kein Text gefunden) – direkt an die KI geben'));
       text = r.text;
       original = asFileObj();
     } else if (k === 'richtext') text = await richText(await blob.text(), imgs);
@@ -391,18 +392,18 @@ export async function prepareMaterial(f: FileItem): Promise<Material> {
 
     // Nur Bilder, kaum Text (z. B. Folien mit Fotos): Text trotzdem mitnehmen, Bilder gehen direkt an die KI.
     if (!text.replace(/\[Bild: [^\]]*\]/g, '').trim() && !imgs.files.length) {
-      if (k === 'presentation' || k === 'document') return asFile('Kein Text gefunden – direkt an die KI geben');
-      return { file: f, status: 'ready', route: 'skip', note: 'Leer – kein Text gefunden' };
+      if (k === 'presentation' || k === 'document') return asFile(tr('Kein Text gefunden – direkt an die KI geben'));
+      return { file: f, status: 'ready', route: 'skip', note: tr('Leer – kein Text gefunden') };
     }
-    let note = `${text.length.toLocaleString('de')} Zeichen`;
+    let note = tr('{0} Zeichen', text.length.toLocaleString(LOCALE));
     if (text.length > MAX_FILE_CHARS) {
       text = `${text.slice(0, MAX_FILE_CHARS)}\n[… gekürzt – die Datei ist zu lang]`;
-      note = `gekürzt auf ${MAX_FILE_CHARS.toLocaleString('de')} Zeichen`;
+      note = tr('gekürzt auf {0} Zeichen', MAX_FILE_CHARS.toLocaleString(LOCALE));
     }
     if (imgs.note) note += ` · ${imgs.note}`;
     return { file: f, status: 'ready', route: 'text', text, note, images: imgs.files.length ? imgs.files : undefined, original };
   } catch (err) {
     console.warn('Material konnte nicht gelesen werden', err);
-    return asFile('Text konnte nicht gelesen werden – direkt an die KI geben');
+    return asFile(tr('Text konnte nicht gelesen werden – direkt an die KI geben'));
   }
 }

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { cloudEnabled, friendly, MIN_PASSWORD, supabase, usernameToEmail, USERNAME_RE } from './supabase';
 import { forgetPushDevice, syncPush } from './push';
+import { tr } from '../i18n';
 
 export interface User {
   id: string;
@@ -63,35 +64,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (username: string, password: string) => {
-    if (!supabase) throw new Error('Kein Server eingerichtet.');
+    if (!supabase) throw new Error(tr('Kein Server eingerichtet.'));
     const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
     if (error) {
-      if (/invalid login credentials/i.test(error.message)) throw new Error('Benutzername oder Passwort ist falsch.');
+      if (/invalid login credentials/i.test(error.message)) throw new Error(tr('Benutzername oder Passwort ist falsch.'));
       throw new Error(friendly(error.message));
     }
   }, []);
 
   const signUp = useCallback(async (username: string, password: string) => {
-    if (!supabase) throw new Error('Kein Server eingerichtet.');
+    if (!supabase) throw new Error(tr('Kein Server eingerichtet.'));
     const name = username.trim();
     if (!USERNAME_RE.test(name)) {
-      throw new Error('Benutzername: 3–20 Zeichen, nur Buchstaben, Ziffern, „-“ und „_“ (Beginn mit Buchstabe oder Ziffer).');
+      throw new Error(tr('Benutzername: 3–20 Zeichen, nur Buchstaben, Ziffern, „-“ und „_“ (Beginn mit Buchstabe oder Ziffer).'));
     }
-    if (password.length < MIN_PASSWORD) throw new Error(`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`);
+    if (password.length < MIN_PASSWORD) throw new Error(tr('Das Passwort braucht mindestens {0} Zeichen.', MIN_PASSWORD));
     const taken = await supabase.rpc('username_taken', { name });
     if (taken.error) throw new Error(friendly(taken.error.message));
-    if (taken.data) throw new Error('Dieser Benutzername ist schon vergeben.');
+    if (taken.data) throw new Error(tr('Dieser Benutzername ist schon vergeben.'));
     const { data, error } = await supabase.auth.signUp({
       email: usernameToEmail(name),
       password,
       options: { data: { username: name } },
     });
     if (error) {
-      if (/already registered|already exists/i.test(error.message)) throw new Error('Dieser Benutzername ist schon vergeben.');
-      if (/password/i.test(error.message)) throw new Error('Das Passwort ist zu schwach.');
+      if (/already registered|already exists/i.test(error.message)) throw new Error(tr('Dieser Benutzername ist schon vergeben.'));
+      if (/password/i.test(error.message)) throw new Error(tr('Das Passwort ist zu schwach.'));
       throw new Error(friendly(error.message));
     }
-    if (!data.session) throw new Error('Registriert, aber nicht angemeldet – in Supabase muss „Confirm email“ ausgeschaltet sein.');
+    if (!data.session) throw new Error(tr('Registriert, aber nicht angemeldet – in Supabase muss „Confirm email“ ausgeschaltet sein.'));
   }, []);
 
   const signOut = useCallback(async () => {
@@ -109,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const changePassword = useCallback(async (password: string) => {
     if (!supabase) return;
-    if (password.length < MIN_PASSWORD) throw new Error(`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`);
+    if (password.length < MIN_PASSWORD) throw new Error(tr('Das Passwort braucht mindestens {0} Zeichen.', MIN_PASSWORD));
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw new Error(friendly(error.message));
   }, []);

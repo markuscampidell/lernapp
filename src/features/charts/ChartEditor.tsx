@@ -19,13 +19,14 @@ import {
   chartSvg,
   cleanChart,
   emptyChart,
-  formatNumber,
+  editNumber,
   newPoint,
   pointsToText,
   textToPoints,
   type Chart,
   type ChartPoint,
 } from './chart';
+import { tr } from '../../i18n';
 
 const parseNum = (s: string) => {
   const n = parseFloat(s.replace(/\s/g, '').replace(',', '.'));
@@ -87,18 +88,18 @@ export function ChartEditor({
   };
 
   const close = () => {
-    if (dirty && !busy && !confirm('Änderungen verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Änderungen verwerfen?'))) return;
     draft.discard();
     onClose();
   };
   const submit = async () => {
     const c = cleanChart(chart);
-    if (!c.points.length) return setErr('Gib mindestens einen Wert ein.');
+    if (!c.points.length) return setErr(tr('Gib mindestens einen Wert ein.'));
     if (embedded) {
       onDone!(c);
       return;
     }
-    if (!name.trim()) return setErr('Gib dem Diagramm einen Namen.');
+    if (!name.trim()) return setErr(tr('Gib dem Diagramm einen Namen.'));
     if (await save(name, chartBlob(c), description)) (draft.saved(), onClose());
   };
 
@@ -107,13 +108,14 @@ export function ChartEditor({
       notice={<DraftNotices draft={draft} onClose={onClose} />}
       onLockClose={onClose}
       editing={file}
-      title={embedded ? 'Diagramm im Dokument' : file ? 'Diagramm bearbeiten' : 'Neues Diagramm'}
+      title={embedded ? tr('Diagramm im Dokument') : file ? tr('Diagramm bearbeiten') : tr('Neues Diagramm')}
       onClose={close}
       actions={
+        
         <>
           {file && <DetailsButton file={file} onRenamed={setName} onDeleted={onClose} />}
           <button className="btn primary small" onClick={submit} disabled={busy}>
-            {embedded ? 'Übernehmen' : busy ? 'Speichert …' : 'Speichern'}
+            {embedded ? tr('Übernehmen') : busy ? tr('Speichert …') : tr('Speichern')}
           </button>
         </>
       }
@@ -122,14 +124,14 @@ export function ChartEditor({
         {!embedded && (
           <div className="field">
             <div className="field-label">
-              <span>Name</span>
+              <span>{tr('Name')}</span>
             </div>
-            <TextLine autoFocus={!file} value={name} onChange={setName} placeholder="z. B. Noten im Semester" maxLength={120} />
+            <TextLine autoFocus={!file} value={name} onChange={setName} placeholder={tr('z. B. Noten im Semester')} maxLength={120} />
           </div>
         )}
         {!embedded && <DescriptionField value={description} onChange={setDescription} />}
 
-        <div className="segmented chart-types" role="tablist" aria-label="Diagrammart" data-no-swipe>
+        <div className="segmented chart-types" role="tablist" aria-label={tr('Diagrammart')} data-no-swipe>
           {CHART_TYPES.map((t) => (
             <button key={t.id} type="button" className={chart.chart === t.id ? 'active' : ''} aria-pressed={chart.chart === t.id} onClick={() => set({ chart: t.id })}>
               {t.label}
@@ -142,21 +144,21 @@ export function ChartEditor({
         <div className="card edit-card">
           <label className="field">
             <span className="field-label">
-              <span>Überschrift</span>
-              <span className="muted small">optional, steht über dem Diagramm</span>
+              <span>{tr('Überschrift')}</span>
+              <span className="muted small">{tr('optional, steht über dem Diagramm')}</span>
             </span>
-            <TextLine value={chart.title} onChange={(title) => set({ title })} placeholder="z. B. Lernzeit pro Woche" maxLength={200} />
+            <TextLine value={chart.title} onChange={(title) => set({ title })} placeholder={tr('z. B. Lernzeit pro Woche')} maxLength={200} />
           </label>
 
           <div className="field">
             <div className="field-label">
-              <span>Werte</span>
+              <span>{tr('Werte')}</span>
               <div className="segmented small-seg">
                 <button type="button" className={mode === 'table' ? 'active' : ''} onClick={() => switchMode('table')}>
-                  Tabelle
+                  {tr('Tabelle##ansicht')}
                 </button>
                 <button type="button" className={mode === 'text' ? 'active' : ''} onClick={() => switchMode('text')}>
-                  Als Text
+                  {tr('Als Text')}
                 </button>
               </div>
             </div>
@@ -166,12 +168,12 @@ export function ChartEditor({
                 {chart.points.map((p, i) => (
                   <div key={p.id} className="chart-row">
                     <span className="chart-swatch" style={{ background: round ? PALETTE[i % PALETTE.length] : PALETTE[0] }} aria-hidden="true" />
-                    <TextLine value={p.label} onChange={(label) => setPoint(p.id, { label })} placeholder={`Beschriftung ${i + 1}`} maxLength={80} onEnter={addPoint} enterKeyHint="next" />
+                    <TextLine value={p.label} onChange={(label) => setPoint(p.id, { label })} placeholder={tr('Beschriftung {0}', i + 1)} maxLength={80} onEnter={addPoint} enterKeyHint="next" />
                     <input
                       className="chart-value"
                       inputMode="decimal"
-                      aria-label={`Wert ${i + 1}`}
-                      value={raw[p.id] ?? formatNumber(p.value).replace(/\./g, '')}
+                      aria-label={tr('Wert {0}', i + 1)}
+                      value={raw[p.id] ?? editNumber(p.value)}
                       onChange={(e) => {
                         setRaw((r) => ({ ...r, [p.id]: e.target.value }));
                         setPoint(p.id, { value: parseNum(e.target.value) });
@@ -187,7 +189,7 @@ export function ChartEditor({
                     <button
                       type="button"
                       className="icon-btn small"
-                      aria-label={`Zeile ${i + 1} entfernen`}
+                      aria-label={tr('Zeile {0} entfernen', i + 1)}
                       onClick={() => set({ points: chart.points.length > 1 ? chart.points.filter((x) => x.id !== p.id) : [newPoint()] })}
                     >
                       <Icon name="close" size={16} />
@@ -196,11 +198,12 @@ export function ChartEditor({
                 ))}
                 {chart.points.length < MAX_POINTS && (
                   <button type="button" className="btn ghost small" onClick={addPoint}>
-                    <Icon name="plus" size={16} /> Wert
+                    <Icon name="plus" size={16} />{' '}{tr('Wert')}
                   </button>
                 )}
               </div>
             ) : (
+              
               <>
                 <textarea
                   rows={Math.max(5, Math.min(14, text.split('\n').length + 1))}
@@ -209,21 +212,21 @@ export function ChartEditor({
                     setText(e.target.value);
                     set({ points: textToPoints(e.target.value, chart.points) });
                   }}
-                  placeholder={'Mathe: 12\nInformatik: 9,5\nPhysik: 4'}
+                  placeholder={tr('Mathe: 12\nInformatik: 9,5\nPhysik: 4')}
                   spellCheck={false}
                 />
-                <p className="muted small">Eine Zeile pro Wert: Beschriftung, dann die Zahl (z. B. „Montag: 3,5“).</p>
+                <p className="muted small">{tr('Eine Zeile pro Wert: Beschriftung, dann die Zahl (z. B. „Montag: 3,5“).')}</p>
               </>
             )}
           </div>
 
           <div className="grid-2">
             <label className="field">
-              <span className="field-label">Einheit</span>
+              <span className="field-label">{tr('Einheit')}</span>
               <TextLine value={chart.unit} onChange={(unit) => set({ unit })} placeholder="z. B. %, h, €" maxLength={12} />
             </label>
             <div className="toggle-row small-toggle chart-values-toggle">
-              <span>{round ? 'Prozent anzeigen' : 'Werte anzeigen'}</span>
+              <span>{round ? tr('Prozent anzeigen') : tr('Werte anzeigen')}</span>
               <input type="checkbox" className="switch" checked={chart.showValues} onChange={(e) => set({ showValues: e.target.checked })} />
             </div>
           </div>

@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { cleanWheel, discSvg, frameSvg, pick, SIZE, type Wheel, type WheelEntry } from './wheel';
 
 import { reducedMotion } from '../../lib/motion';
+import { tr } from '../../i18n';
 
 /**
  * Drehbares Glücksrad. Jede Person dreht für sich, nichts wird gespeichert.
@@ -67,7 +68,7 @@ export function WheelSpinner({ wheel, actions }: { wheel: Wheel; actions?: React
   return (
     <div className="wheel-spinner">
       {wheel.title.trim() && <strong className="wheel-title">{wheel.title}</strong>}
-      <button type="button" className="wheel-stage" onClick={spin} disabled={spinning || active.length < 1} aria-label="Glücksrad drehen">
+      <button type="button" className="wheel-stage" onClick={spin} disabled={spinning || active.length < 1} aria-label={tr('Glücksrad drehen')}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-hidden="true">
           <g
             style={{ transform: `rotate(${rotation}deg)`, transformOrigin: '50% 50%', transition: spinning ? `transform ${duration}s cubic-bezier(0.12, 0.6, 0.12, 1)` : 'none' }}
@@ -78,26 +79,26 @@ export function WheelSpinner({ wheel, actions }: { wheel: Wheel; actions?: React
         </svg>
       </button>
       <div className="wheel-result" aria-live="polite">
-        {spinning ? <span className="muted">Dreht …</span> : result ? <strong>{result.label}</strong> : <span className="muted">{all.length ? 'Tippe aufs Rad oder auf „Drehen“' : 'Noch keine Einträge'}</span>}
+        {spinning ? <span className="muted">{tr('Dreht …')}</span> : result ? <strong>{result.label}</strong> : <span className="muted">{all.length ? tr('Tippe aufs Rad oder auf „Drehen“') : tr('Noch keine Einträge')}</span>}
       </div>
       <div className="wheel-actions">
         {actions}
         {!wheel.removePicked && result && !spinning && (
-          <button type="button" className="btn ghost small" onClick={takeOut} title="Nur für die nächsten Drehungen – die Einträge bleiben gespeichert">
-            <Icon name="close" size={16} /> Rausnehmen
+          <button type="button" className="btn ghost small" onClick={takeOut} title={tr('Nur für die nächsten Drehungen – die Einträge bleiben gespeichert')}>
+            <Icon name="close" size={16} />{' '}{tr('Rausnehmen')}
           </button>
         )}
         {anyOut && (
           <button type="button" className="btn ghost small" onClick={reset} disabled={spinning}>
-            Zurücksetzen
+            {tr('Zurücksetzen')}
           </button>
         )}
         <button type="button" className="btn primary" onClick={spin} disabled={spinning || active.length < 1 || allGone}>
-          <Icon name="wheel" size={18} /> Drehen
+          <Icon name="wheel" size={18} />{' '}{tr('Drehen')}
         </button>
       </div>
       {(wheel.removePicked || removed.size > 0) && all.length > 0 && (
-        <p className="muted small wheel-left">{allGone ? 'Keine Einträge mehr im Rad – „Zurücksetzen“ holt alle zurück.' : `Noch ${left} von ${all.length} im Rad.`}</p>
+        <p className="muted small wheel-left">{allGone ? tr('Keine Einträge mehr im Rad – „Zurücksetzen“ holt alle zurück.') : tr('Noch {0} von {1} im Rad.', left, all.length)}</p>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { Sheet } from '../../components/Sheet';
 import { SearchBox } from '../../components/SearchBox';
 import { Icon } from '../../components/Icon';
 import { useLibrary } from '../../state/Library';
+import { LOCALE, tr } from '../../i18n';
 
 const NOBODY = 'niemand';
 
@@ -29,7 +30,7 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
     return profiles
       .filter((p) => p.id !== me?.id && (!q || p.username.toLowerCase().includes(q)))
       .filter((p) => q || memberIds.has(p.id))
-      .sort((a, b) => Number(memberIds.has(b.id)) - Number(memberIds.has(a.id)) || a.username.localeCompare(b.username, 'de', { sensitivity: 'base' }));
+      .sort((a, b) => Number(memberIds.has(b.id)) - Number(memberIds.has(a.id)) || a.username.localeCompare(b.username, LOCALE, { sensitivity: 'base' }));
   }, [profiles, me, query, memberIds]);
 
   const recipientName = choice && choice !== NOBODY ? profiles.find((p) => p.id === choice)?.username : undefined;
@@ -38,61 +39,61 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
 
   const submit = async () => {
     setErr(null);
-    setBusy('Bitte warten …');
+    setBusy(tr('Bitte warten …'));
     try {
       await deleteAccount(hasShares && choice !== NOBODY ? choice : null, wipeLocal, setBusy);
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Das hat nicht geklappt.');
+      setErr(e instanceof Error ? e.message : tr('Das hat nicht geklappt.'));
       setBusy(null);
     }
   };
 
   return (
     <Sheet
-      title="Konto löschen"
+      title={tr('Konto löschen')}
       onClose={() => !busy && onClose()}
       footer={
         <div className="input-row">
           <button className="btn ghost" onClick={onClose} disabled={!!busy}>
-            Abbrechen
+            {tr('Abbrechen')}
           </button>
           <button className="btn danger-fill grow" onClick={submit} disabled={!ready}>
-            {busy ?? 'Konto endgültig löschen'}
+            {busy ?? tr('Konto endgültig löschen')}
           </button>
         </div>
       }
     >
       <div className="stack">
         {!handoversReady && (
-          <p className="notice warning">Der Server ist noch nicht bereit: Bitte supabase/004_konto_loeschen.sql im Supabase „SQL Editor“ ausführen.</p>
+          <p className="notice warning">{tr('Der Server ist noch nicht bereit: Bitte supabase/004_konto_loeschen.sql im Supabase „SQL Editor“ ausführen.')}</p>
         )}
-        {!online && <p className="notice warning">Keine Verbindung zum Server – das Konto kann nur online gelöscht werden.</p>}
+        {!online && <p className="notice warning">{tr('Keine Verbindung zum Server – das Konto kann nur online gelöscht werden.')}</p>}
 
         <div className="stack delete-summary">
           <p>
-            Dein Konto <strong>{me?.username}</strong> (Benutzername und Passwort) wird gelöscht und du wirst abgemeldet. Der Name wird wieder frei.
+            {tr('Dein Konto')}{' '}<strong>{me?.username}</strong>{' '}{tr('(Benutzername und Passwort) wird gelöscht und du wirst abgemeldet. Der Name wird wieder frei.')}
           </p>
           <ul className="muted small">
             <li>
-              <strong>Deine geteilten Ordner:</strong>{' '}
-              {hasShares ? 'gehen an die Person, die du unten wählst – oder werden gelöscht.' : 'du hast keine – hier gibt es nichts zu übergeben.'}
+              <strong>{tr('Deine geteilten Ordner:')}</strong>{' '}
+              {hasShares ? tr('gehen an die Person, die du unten wählst – oder werden gelöscht.') : tr('du hast keine – hier gibt es nichts zu übergeben.')}
             </li>
             <li>
-              <strong>Was du in Ordnern anderer hinzugefügt hast,</strong> bleibt dort (als „Unbekannt“).
+              <strong>{tr('Was du in Ordnern anderer hinzugefügt hast,')}</strong>{' '}{tr('bleibt dort (als „Unbekannt“).')}
             </li>
             <li>
-              <strong>„Meine Ordner“</strong> liegen nur auf diesem Gerät und gehören nicht zum Konto. Sie bleiben – außer du wählst unten das Löschen. Andere
-              Geräte sind nicht betroffen.
+              <strong>{tr('„Meine Ordner“')}</strong>{' '}{tr('liegen nur auf diesem Gerät und gehören nicht zum Konto. Sie bleiben – außer du wählst unten das Löschen. Andere Geräte sind nicht betroffen.')}
             </li>
           </ul>
         </div>
 
         {hasShares && (
+          
           <>
             <div className="stack">
               <span className="field-label">
-                Wer bekommt deine geteilten Ordner? ({ownedRoots.length}: {ownedRoots.map((f) => f.name).join(', ')})
+                {tr('Wer bekommt deine geteilten Ordner? ({0}: {1})', ownedRoots.length, ownedRoots.map((f) => f.name).join(', '))}
               </span>
               <button
                 type="button"
@@ -102,13 +103,13 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
               >
                 <span className="avatar">{choice === NOBODY ? <Icon name="check" size={18} /> : <Icon name="trash" size={18} />}</span>
                 <span className="grow">
-                  <strong>Niemand</strong>
-                  <span className="muted small"> – für alle endgültig löschen</span>
+                  <strong>{tr('Niemand')}</strong>
+                  <span className="muted small">{' '}{tr('– für alle endgültig löschen')}</span>
                 </span>
               </button>
-              <SearchBox value={query} onChange={setQuery} placeholder="Andere Person suchen" />
+              <SearchBox value={query} onChange={setQuery} placeholder={tr('Andere Person suchen')} />
               {list.length === 0 ? (
-                <p className="muted small">{query ? 'Niemand gefunden.' : 'In deinen geteilten Ordnern ist sonst niemand – suche nach einem Benutzernamen.'}</p>
+                <p className="muted small">{query ? tr('Niemand gefunden.') : tr('In deinen geteilten Ordnern ist sonst niemand – suche nach einem Benutzernamen.')}</p>
               ) : (
                 <div className="people people-scroll">
                   {list.map((p) => (
@@ -121,19 +122,18 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
                     >
                       <Avatar id={p.id} name={p.username}>{choice === p.id ? <Icon name="check" size={18} /> : undefined}</Avatar>
                       <strong className="grow ellipsis">{p.username}</strong>
-                      {memberIds.has(p.id) && <span className="muted small">Mitglied</span>}
+                      {memberIds.has(p.id) && <span className="muted small">{tr('Mitglied')}</span>}
                     </button>
                   ))}
                 </div>
               )}
             </div>
             {choice === NOBODY && (
-              <p className="notice critical">Alle deine geteilten Ordner werden samt Inhalt für alle Mitglieder gelöscht.</p>
+              <p className="notice critical">{tr('Alle deine geteilten Ordner werden samt Inhalt für alle Mitglieder gelöscht.')}</p>
             )}
             {recipientName && (
               <p className="notice info">
-                {recipientName} wird gefragt, ob sie/er die Ordner übernimmt – weiter geteilt oder in die eigenen Ordner. Bis dahin sehen die Mitglieder sie
-                weiter. Lehnt {recipientName} ab oder entscheidet nicht innerhalb von 30 Tagen, wird alles gelöscht.
+                {tr('{0} wird gefragt, ob sie/er die Ordner übernimmt – weiter geteilt oder in die eigenen Ordner. Bis dahin sehen die Mitglieder sie weiter. Lehnt {1} ab oder entscheidet nicht innerhalb von 30 Tagen, wird alles gelöscht.', recipientName, recipientName)}
               </p>
             )}
           </>
@@ -141,15 +141,15 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
 
         <div className="toggle-row">
           <span>
-            Auch „Meine Ordner“ auf diesem Gerät löschen
-            <span className="muted small block">Alle eigenen Ordner und Dateien auf diesem Gerät – nicht rückgängig zu machen.</span>
+            {tr('Auch „Meine Ordner“ auf diesem Gerät löschen')}
+            <span className="muted small block">{tr('Alle eigenen Ordner und Dateien auf diesem Gerät – nicht rückgängig zu machen.')}</span>
           </span>
           <input type="checkbox" className="switch" checked={wipeLocal} onChange={(e) => setWipeLocal(e.target.checked)} />
         </div>
-        {wipeLocal && <p className="notice critical">„Meine Ordner“ auf diesem Gerät werden endgültig gelöscht. Exportiere vorher ein Backup, wenn du sie behalten willst.</p>}
+        {wipeLocal && <p className="notice critical">{tr('„Meine Ordner“ auf diesem Gerät werden endgültig gelöscht. Exportiere vorher ein Backup, wenn du sie behalten willst.')}</p>}
 
         <label className="field">
-          <span className="field-label">Zum Bestätigen deinen Benutzernamen eingeben</span>
+          <span className="field-label">{tr('Zum Bestätigen deinen Benutzernamen eingeben')}</span>
           <input
             value={confirmName}
             onChange={(e) => setConfirmName(e.target.value)}

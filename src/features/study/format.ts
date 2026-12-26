@@ -1,6 +1,7 @@
 // Eigene Lern-Dateien der App. Sie werden wie normale Dateien gespeichert (JSON-Inhalt),
 // funktionieren dadurch auch in geteilten Ordnern, offline und im Backup.
 import { newId } from '../../lib/id';
+import { tr } from '../../i18n';
 
 export const CARDS_EXT = 'karten';
 export const CARDS_MIME = 'application/vnd.lernapp.karten+json';
@@ -100,8 +101,8 @@ export function quizBlob(questions: Question[]): Blob {
 export function questionProblem(q: Question): string | null {
   if (!q.text.trim()) return null; // leere Fragen werden beim Speichern ignoriert
   const filled = q.answers.filter((a) => a.text.trim());
-  if (filled.length < 2) return 'Jede Frage braucht mindestens zwei Antworten.';
-  if (!filled.some((a) => a.correct)) return 'Markiere mindestens eine richtige Antwort.';
+  if (filled.length < 2) return tr('Jede Frage braucht mindestens zwei Antworten.');
+  if (!filled.some((a) => a.correct)) return tr('Markiere mindestens eine richtige Antwort.');
   return null;
 }
 

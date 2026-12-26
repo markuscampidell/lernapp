@@ -3,6 +3,7 @@ import { Icon } from './Icon';
 import { TextLine } from './TextLine';
 import { kindIcon } from './Thumbs';
 import { formatSize, kindOf, KIND_LABEL, splitName } from '../lib/files';
+import { tr } from '../i18n';
 
 export interface StagedFile {
   key: string;
@@ -33,11 +34,11 @@ export function FileStager({ items, onChange, disabled }: { items: StagedFile[];
               <div className="staged-name">
                 <div className="input-row">
                   <TextLine
-                    aria-label="Dateiname"
+                    aria-label={tr('Dateiname')}
                     value={it.name}
                     disabled={disabled}
                     onChange={(v) => patch(it.key, { name: v })}
-                    placeholder="Name"
+                    placeholder={tr('Name')}
                     enterKeyHint="done"
                     onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
                   />
@@ -46,16 +47,17 @@ export function FileStager({ items, onChange, disabled }: { items: StagedFile[];
                 <span className="muted small">
                   {KIND_LABEL[kind]} · {formatSize(it.file.size)}
                   {!it.open && (
+                    
                     <>
                       {' · '}
                       <button className="link" disabled={disabled} onClick={() => patch(it.key, { open: true })}>
-                        {it.description ? 'Beschreibung bearbeiten' : '+ Beschreibung'}
+                        {it.description ? tr('Beschreibung bearbeiten') : tr('+ Beschreibung')}
                       </button>
                     </>
                   )}
                 </span>
               </div>
-              <button className="icon-btn" aria-label="Entfernen" disabled={disabled} onClick={() => onChange(items.filter((i) => i.key !== it.key))}>
+              <button className="icon-btn" aria-label={tr('Entfernen')} disabled={disabled} onClick={() => onChange(items.filter((i) => i.key !== it.key))}>
                 <Icon name="close" size={18} />
               </button>
             </div>
@@ -63,7 +65,7 @@ export function FileStager({ items, onChange, disabled }: { items: StagedFile[];
               <textarea
                 rows={2}
                 autoFocus
-                placeholder="Beschreibung (optional)"
+                placeholder={tr('Beschreibung (optional)')}
                 value={it.description}
                 disabled={disabled}
                 onChange={(e) => patch(it.key, { description: e.target.value })}

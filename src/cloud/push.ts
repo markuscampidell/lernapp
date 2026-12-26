@@ -1,4 +1,5 @@
 import { supabase, check } from './supabase';
+import { tr } from '../i18n';
 
 // Öffentlicher VAPID-Schlüssel (darf im Code stehen). Der private Schlüssel liegt nur als Secret bei der
 // Supabase Edge Function "push" (siehe README, Abschnitt „Benachrichtigungen“).
@@ -44,7 +45,7 @@ function keyBytes(base64url: string): Uint8Array {
 
 async function save(sub: PushSubscription) {
   const json = sub.toJSON();
-  if (!supabase || !json.endpoint || !json.keys?.p256dh || !json.keys?.auth) throw new Error('Dieses Gerät hat keine gültige Anmeldung für Benachrichtigungen geliefert.');
+  if (!supabase || !json.endpoint || !json.keys?.p256dh || !json.keys?.auth) throw new Error(tr('Dieses Gerät hat keine gültige Anmeldung für Benachrichtigungen geliefert.'));
   check(
     await supabase.rpc('save_push_subscription', { sub_endpoint: json.endpoint, sub_p256dh: json.keys.p256dh, sub_auth: json.keys.auth }),
   );
@@ -52,17 +53,17 @@ async function save(sub: PushSubscription) {
 
 /** Benachrichtigungen auf diesem Gerät einschalten (fragt den Browser um Erlaubnis). */
 export async function enablePush(): Promise<void> {
-  if (!pushSupported()) throw new Error('Dieser Browser unterstützt keine Benachrichtigungen.');
+  if (!pushSupported()) throw new Error(tr('Dieser Browser unterstützt keine Benachrichtigungen.'));
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
     throw new Error(
       permission === 'denied'
-        ? 'Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.'
-        : 'Ohne deine Erlaubnis kann die Lernapp keine Benachrichtigungen zeigen.',
+        ? tr('Benachrichtigungen sind für die Lernapp blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und versuche es erneut.')
+        : tr('Ohne deine Erlaubnis kann die Lernapp keine Benachrichtigungen zeigen.'),
     );
   }
   const reg = await registration();
-  if (!reg) throw new Error('Die App ist noch nicht vollständig geladen. Lade die Seite neu und versuche es erneut.');
+  if (!reg) throw new Error(tr('Die App ist noch nicht vollständig geladen. Lade die Seite neu und versuche es erneut.'));
   let sub = await reg.pushManager.getSubscription();
   // Mit einem anderen Schlüssel angemeldet (z. B. alter Stand) -> neu anmelden.
   const key = sub?.options.applicationServerKey;
@@ -129,6 +130,6 @@ export async function loadNotifyPrefs(): Promise<NotifyPrefs | null> {
 export async function saveNotifyPrefs(p: NotifyPrefs): Promise<void> {
   if (!supabase) return;
   const { data } = await supabase.auth.getUser();
-  if (!data.user) throw new Error('Nicht angemeldet.');
+  if (!data.user) throw new Error(tr('Nicht angemeldet.'));
   check(await supabase.from('notification_prefs').upsert({ user_id: data.user.id, ...p, updated_at: new Date().toISOString() }));
 }

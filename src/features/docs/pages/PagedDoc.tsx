@@ -4,6 +4,7 @@ import { paginate } from './paginate';
 import { centerline, eraseAlong, lassoPick, outline, recognize, transformStrokes, unionBox, type Box, type InkPage, type Stroke } from './ink';
 import { Icon } from '../../../components/Icon';
 import { newId } from '../../../lib/id';
+import { tr } from '../../../i18n';
 
 export type PenTool = 'pen' | 'hl' | 'eraser' | 'lasso' | 'hand';
 export interface PenSettings {
@@ -104,6 +105,7 @@ const PageInk = memo(function PageInk({ strokes, hidden }: { strokes: Stroke[]; 
   const hl = strokes.filter((s) => s.tool === 'hl' && !hidden?.has(s.id));
   const pen = strokes.filter((s) => s.tool !== 'hl' && !hidden?.has(s.id));
   return (
+    
     <>
       {hl.length > 0 && (
         <g className="ink-hl-layer">
@@ -1023,6 +1025,7 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
             <svg key={p.id} className="ink" style={{ top: i * PITCH }} width={PAGE_W} height={PAGE_H} viewBox={`0 0 ${PAGE_W} ${PAGE_H}`}>
               <PageInk strokes={erasing?.page === i ? erasing.strokes : p.strokes} hidden={sel?.page === i && (sel.dx || sel.dy || sel.k !== 1) ? sel.ids : undefined} />
               {sel?.page === i && (
+                
                 <>
                   {(sel.dx || sel.dy || sel.k !== 1) && (
                     <g transform={`translate(${sel.dx + sel.box.x0} ${sel.dy + sel.box.y0}) scale(${sel.k}) translate(${-sel.box.x0} ${-sel.box.y0})`}>
@@ -1055,13 +1058,13 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
               top: pad + (sel.page * PITCH + sel.box.y0 + sel.dy) * s - 46,
             }}
           >
-            <button type="button" className="icon-btn small" onClick={recolorSel} title="Aktuelle Farbe übernehmen" aria-label="Aktuelle Farbe übernehmen">
+            <button type="button" className="icon-btn small" onClick={recolorSel} title={tr('Aktuelle Farbe übernehmen')} aria-label={tr('Aktuelle Farbe übernehmen')}>
               <span className="swatch-dot" style={{ background: ink.settings.color }} />
             </button>
-            <button type="button" className="icon-btn small" onClick={duplicateSel} title="Duplizieren" aria-label="Duplizieren">
+            <button type="button" className="icon-btn small" onClick={duplicateSel} title={tr('Duplizieren')} aria-label={tr('Duplizieren')}>
               <Icon name="copy" size={17} />
             </button>
-            <button type="button" className="icon-btn small danger" onClick={deleteSel} title="Löschen" aria-label="Löschen">
+            <button type="button" className="icon-btn small danger" onClick={deleteSel} title={tr('Löschen')} aria-label={tr('Löschen')}>
               <Icon name="trash" size={17} />
             </button>
           </div>
@@ -1069,30 +1072,31 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
         {sel && ink && (
           <span
             className="ink-sel-ui ink-scale"
-            title="Größe ändern"
+            title={tr('Größe ändern')}
             onPointerDown={scaleDown}
             style={{ left: (sel.box.x0 + sel.dx + (sel.box.x1 - sel.box.x0) * sel.k) * s - 2, top: pad + (sel.page * PITCH + sel.box.y0 + sel.dy + (sel.box.y1 - sel.box.y0) * sel.k) * s - 2 }}
           />
         )}
         {editing && (
+          
           <>
             <div className="page-bar first" style={{ top: pad / 2 - 16 }}>
               <button type="button" className="btn ghost small" onClick={() => editing.insert(0)}>
-                <Icon name="plus" size={16} /> Neue Seite
+                <Icon name="plus" size={16} />{' '}{tr('Neue Seite')}
               </button>
             </div>
             {pages.map((p, i) => (
               <div key={p.id} className="page-bar" style={{ top: pad + (i * PITCH + PAGE_H) * s + Math.max(0, (gapPx - 32) / 2) + (i === n - 1 ? 8 : 0) }}>
-                <button type="button" className="page-grip" onPointerDown={gripDown(i)} title="Ziehen zum Verschieben" aria-label={`Seite ${i + 1} verschieben`}>
+                <button type="button" className="page-grip" onPointerDown={gripDown(i)} title={tr('Ziehen zum Verschieben')} aria-label={tr('Seite {0} verschieben', i + 1)}>
                   <Icon name="grip" size={16} /> {i + 1}
                 </button>
-                <button type="button" className="icon-btn small" onClick={() => editing.insert(i + 1)} title="Neue Seite danach" aria-label="Neue Seite danach">
+                <button type="button" className="icon-btn small" onClick={() => editing.insert(i + 1)} title={tr('Neue Seite danach')} aria-label={tr('Neue Seite danach')}>
                   <Icon name="plus" size={17} />
                 </button>
-                <button type="button" className="icon-btn small" onClick={() => editing.paper(i)} title="Hintergrund" aria-label="Hintergrund">
+                <button type="button" className="icon-btn small" onClick={() => editing.paper(i)} title={tr('Hintergrund')} aria-label={tr('Hintergrund')}>
                   <Icon name="palette" size={17} />
                 </button>
-                <button type="button" className="icon-btn small danger" onClick={() => editing.remove(i)} title="Seite löschen" aria-label={`Seite ${i + 1} löschen`}>
+                <button type="button" className="icon-btn small danger" onClick={() => editing.remove(i)} title={tr('Seite löschen')} aria-label={tr('Seite {0} löschen', i + 1)}>
                   <Icon name="trash" size={16} />
                 </button>
               </div>
@@ -1104,8 +1108,8 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
       {controls && hint && (
         <div className="finger-hint" role="status" data-no-swipe style={{ top: hint }}>
           <Icon name="info" size={18} />
-          <span>Mit einem Finger zeichnest du. Zum Scrollen und Zoomen zwei Finger benutzen.</span>
-          <button type="button" className="icon-btn small" onClick={() => setHint(false)} aria-label="Hinweis schließen">
+          <span>{tr('Mit einem Finger zeichnest du. Zum Scrollen und Zoomen zwei Finger benutzen.')}</span>
+          <button type="button" className="icon-btn small" onClick={() => setHint(false)} aria-label={tr('Hinweis schließen')}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -1113,13 +1117,13 @@ export function PagedDoc({ pages: given, flowRef, children, onLayout, editing, i
       {controls && n > 1 && <PageScrubber count={n} scroller={scroller} stack={stack} />}
       {controls && (
       <div className="zoom-ctl" data-no-swipe>
-        <button type="button" className="icon-btn small" onClick={() => zoomTo(s / 1.25)} aria-label="Verkleinern" title="Verkleinern">
+        <button type="button" className="icon-btn small" onClick={() => zoomTo(s / 1.25)} aria-label={tr('Verkleinern')} title={tr('Verkleinern')}>
           <Icon name="minus" size={17} />
         </button>
-        <button type="button" className="zoom-val" onClick={() => setZoom({ s: 0, fit: true })} title="An Breite anpassen">
+        <button type="button" className="zoom-val" onClick={() => setZoom({ s: 0, fit: true })} title={tr('An Breite anpassen')}>
           {Math.round(s * 100)} %
         </button>
-        <button type="button" className="icon-btn small" onClick={() => zoomTo(s * 1.25)} aria-label="Vergrößern" title="Vergrößern">
+        <button type="button" className="icon-btn small" onClick={() => zoomTo(s * 1.25)} aria-label={tr('Vergrößern')} title={tr('Vergrößern')}>
           <Icon name="plus" size={17} />
         </button>
       </div>
@@ -1214,7 +1218,7 @@ function PageScrubber({ count, scroller, stack }: { count: number; scroller: Ref
       aria-valuemin={1}
       aria-valuemax={count}
       aria-valuenow={state.page}
-      aria-label="Seite wählen"
+      aria-label={tr('Seite wählen')}
     >
       <span className="page-scrubber-thumb" style={{ transform: `translateY(${y}px)` }} onPointerDown={onDown}>
         {state.page} / {count}

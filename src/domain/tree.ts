@@ -1,7 +1,8 @@
 import type { FileItem, Folder } from './types';
 import { MAX_DEPTH, SHARED_ROOT } from './types';
+import { LOCALE } from '../i18n';
 
-const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+const collator = new Intl.Collator(LOCALE, { numeric: true, sensitivity: 'base' });
 export const byName = <T extends { name: string }>(a: T, b: T) => collator.compare(a.name, b.name);
 
 export const childFolders = (folders: Folder[], parentId: string | null) =>

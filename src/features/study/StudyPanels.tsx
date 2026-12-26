@@ -10,10 +10,11 @@ import { QuizEditor } from './QuizEditor';
 import { QuizPlay } from './QuizPlay';
 import { MathText } from '../../components/MathText';
 import { isDue, MAX_BOX, nextDue, useCardProgress } from './progress';
+import { tr } from '../../i18n';
 
 const whenText = (ms: number) => {
   const days = Math.max(1, Math.round((ms - Date.now()) / 86_400_000));
-  return days === 1 ? 'morgen' : `in ${days} Tagen`;
+  return days === 1 ? tr('morgen') : tr('in {0} Tagen', days);
 };
 
 const LETTERS = 'ABCDEF';
@@ -42,7 +43,7 @@ export function CardsPanel({ file, text }: { file: FileItem; text: string }) {
         </span>
         <div className="grow">
           <strong>
-            {n} {n === 1 ? 'Karte' : 'Karten'}
+            {n} {n === 1 ? tr('Karte##1') : tr('Karten##n')}
           </strong>
         </div>
       </div>
@@ -51,7 +52,7 @@ export function CardsPanel({ file, text }: { file: FileItem; text: string }) {
           <RailButton
             primary
             icon="play"
-            label={due.length ? `Wiederholen (${due.length})` : 'Lernen'}
+            label={due.length ? tr('Wiederholen ({0})', due.length) : tr('Lernen')}
             onClick={() => {
               if (due.length) {
                 setReviewCards(due);
@@ -60,32 +61,32 @@ export function CardsPanel({ file, text }: { file: FileItem; text: string }) {
             }}
           />
         )}
-        {editable && <RailButton icon="edit" label="Bearbeiten" onClick={() => setMode('edit')} />}
+        {editable && <RailButton icon="edit" label={tr('Bearbeiten')} onClick={() => setMode('edit')} />}
       </SideRail>
       {n > 0 && (
         <div className="card review-card">
           <div className="review-stats">
             <div>
               <strong className="review-num">{due.length}</strong>
-              <span className="muted small">fällig</span>
+              <span className="muted small">{tr('fällig')}</span>
             </div>
             <div>
               <strong className="review-num">{learned - known}</strong>
-              <span className="muted small">in Arbeit</span>
+              <span className="muted small">{tr('in Arbeit')}</span>
             </div>
             <div>
               <strong className="review-num">{known}</strong>
-              <span className="muted small">sitzen</span>
+              <span className="muted small">{tr('sitzen')}</span>
             </div>
             <div>
               <strong className="review-num">{n - learned}</strong>
-              <span className="muted small">neu</span>
+              <span className="muted small">{tr('neu')}</span>
             </div>
           </div>
           <div className="box-bar" aria-hidden="true">
             {Array.from({ length: MAX_BOX + 1 }, (_, b) => {
               const count = doc.cards.filter((c) => (progress.map[c.id]?.box ?? 0) === b && (b > 0 || progress.map[c.id])).length;
-              return count ? <span key={b} className={`box-seg b${b}`} style={{ flexGrow: count }} title={`Stufe ${b}: ${count}`} /> : null;
+              return count ? <span key={b} className={`box-seg b${b}`} style={{ flexGrow: count }} title={tr('Stufe {0}: {1}', b, count)} /> : null;
             })}
             {n - learned > 0 && <span className="box-seg new" style={{ flexGrow: n - learned }} />}
           </div>
@@ -98,29 +99,29 @@ export function CardsPanel({ file, text }: { file: FileItem; text: string }) {
                 setMode('review');
               }}
             >
-              {due.length ? `Wiederholen (${due.length})` : next ? `Nichts fällig – wieder ${whenText(next)}` : 'Nichts fällig'}
+              {due.length ? tr('Wiederholen ({0})', due.length) : next ? tr('Nichts fällig – wieder {0}', whenText(next)) : tr('Nichts fällig')}
             </button>
             <button className="btn ghost" onClick={() => setMode('study')}>
-              Alle lernen
+              {tr('Alle lernen')}
             </button>
           </div>
           <p className="muted small">
-            Wiederholen zeigt nur, was heute dran ist: Was du weißt, kommt immer seltener (1, 3, 7, 14 … Tage), was du nicht weißt, gleich wieder.
-            {file.shareId ? ' Dein Lernstand gilt nur für dich – auf all deinen Geräten.' : ''}
+            {tr('Wiederholen zeigt nur, was heute dran ist: Was du weißt, kommt immer seltener (1, 3, 7, 14 … Tage), was du nicht weißt, gleich wieder.{0}', file.shareId ? tr(' Dein Lernstand gilt nur für dich – auf all deinen Geräten.') : '')}
             {learned > 0 && (
+              
               <>
                 {' '}
-                <button className="link" onClick={() => confirm('Lernstand dieser Karteikarten zurücksetzen? Alle Karten gelten dann wieder als neu.') && progress.reset()}>
-                  Zurücksetzen
+                <button className="link" onClick={() => confirm(tr('Lernstand dieser Karteikarten zurücksetzen? Alle Karten gelten dann wieder als neu.')) && progress.reset()}>
+                  {tr('Zurücksetzen')}
                 </button>
               </>
             )}
           </p>
-          {progress.notReady && <p className="notice warning">Lernstand wird noch nicht synchronisiert: Bitte supabase/009_lernstand_kommentare.sql im Supabase „SQL Editor“ ausführen.</p>}
+          {progress.notReady && <p className="notice warning">{tr('Lernstand wird noch nicht synchronisiert: Bitte supabase/009_lernstand_kommentare.sql im Supabase „SQL Editor“ ausführen.')}</p>}
         </div>
       )}
       {n === 0 ? (
-        <p className="muted center-text">Noch keine Karten.</p>
+        <p className="muted center-text">{tr('Noch keine Karten.')}</p>
       ) : (
         <ol className="study-list">
           {doc.cards.map((c) => (
@@ -157,22 +158,22 @@ export function QuizPanel({ file, text }: { file: FileItem; text: string }) {
         </span>
         <div className="grow">
           <strong>
-            {n} {n === 1 ? 'Frage' : 'Fragen'}
+            {n} {n === 1 ? tr('Frage##1') : tr('Fragen##n')}
           </strong>
         </div>
       </div>
       <SideRail>
-        <RailButton primary icon="play" label="Quiz starten" onClick={() => setMode('play')} disabled={n === 0} />
-        {editable && <RailButton icon="edit" label="Bearbeiten" onClick={() => setMode('edit')} />}
+        <RailButton primary icon="play" label={tr('Quiz starten')} onClick={() => setMode('play')} disabled={n === 0} />
+        {editable && <RailButton icon="edit" label={tr('Bearbeiten')} onClick={() => setMode('edit')} />}
       </SideRail>
       {n > 0 && (
         <div className="toggle-row small-toggle">
-          <span>Richtige Antworten anzeigen</span>
+          <span>{tr('Richtige Antworten anzeigen')}</span>
           <input type="checkbox" className="switch" checked={showAnswers} onChange={(e) => setShowAnswers(e.target.checked)} />
         </div>
       )}
       {n === 0 ? (
-        <p className="muted center-text">Noch keine Fragen.</p>
+        <p className="muted center-text">{tr('Noch keine Fragen.')}</p>
       ) : (
         <ol className="study-list">
           {doc.questions.map((q) => (

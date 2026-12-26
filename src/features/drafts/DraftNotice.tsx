@@ -1,17 +1,18 @@
 import { deleteDraft, type Draft } from '../../storage/drafts';
 import { afterBack } from '../../lib/router';
 import { openDraft } from './DraftHost';
+import { LOCALE, tr } from '../../i18n';
 
 /** Im Editor nach dem Wiederherstellen: „Ungespeicherte Änderungen wiederhergestellt“ – Speichern (oben) oder Verwerfen. */
 export function DraftNotice({ onDiscard }: { onDiscard: () => void }) {
   return (
     <div className="notice info draft-notice" role="status">
-      <span className="grow">Ungespeicherte Änderungen wiederhergestellt – Speichern oder Verwerfen.</span>
+      <span className="grow">{tr('Ungespeicherte Änderungen wiederhergestellt – Speichern oder Verwerfen.')}</span>
       <button
         className="btn ghost small danger"
-        onClick={() => confirm('Deine wiederhergestellten Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.') && onDiscard()}
+        onClick={() => confirm(tr('Deine wiederhergestellten Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.')) && onDiscard()}
       >
-        Verwerfen
+        {tr('Verwerfen')}
       </button>
     </div>
   );
@@ -20,8 +21,8 @@ export function DraftNotice({ onDiscard }: { onDiscard: () => void }) {
 const when = (t: number) => {
   const d = new Date(t);
   const today = new Date().toDateString() === d.toDateString();
-  const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  return today ? `heute um ${time}` : `am ${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })} um ${time}`;
+  const time = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  return today ? tr('heute um {0}', time) : tr('am {0} um {1}', d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'numeric' }), time);
 };
 
 /**
@@ -43,22 +44,22 @@ export function DraftNotices({
   if (!w) return null;
   return (
     <div className="notice warning draft-bar" role="status">
-      <span className="grow">Du hast hier noch ungespeicherte Änderungen von {when(w.savedAt)}.</span>
+      <span className="grow">{tr('Du hast hier noch ungespeicherte Änderungen von {0}.', when(w.savedAt))}</span>
       <button
         className="btn primary small"
         onClick={() => {
-          if (draft.isDirty() && !confirm('Deine Änderungen in diesem Editor gehen dabei verloren. Trotzdem die älteren laden?')) return;
+          if (draft.isDirty() && !confirm(tr('Deine Änderungen in diesem Editor gehen dabei verloren. Trotzdem die älteren laden?'))) return;
           onClose();
           afterBack(() => openDraft(w));
         }}
       >
-        Laden
+        {tr('Laden')}
       </button>
       <button
         className="btn ghost small danger"
-        onClick={() => confirm('Die älteren Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.') && void deleteDraft(w.key)}
+        onClick={() => confirm(tr('Die älteren Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.')) && void deleteDraft(w.key)}
       >
-        Verwerfen
+        {tr('Verwerfen')}
       </button>
     </div>
   );

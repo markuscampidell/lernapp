@@ -1,6 +1,7 @@
 import { ImageCropSheet } from '../../components/ImageCropper';
 import { useLibrary } from '../../state/Library';
 import { setAvatar } from '../../cloud/remote';
+import { tr } from '../../i18n';
 
 /** Ausschnitt fürs Profilbild wählen: verschieben, zoomen, drehen, spiegeln – dann hochladen. */
 export function AvatarSheet({ file, onClose }: { file: File; onClose: () => void }) {
@@ -8,11 +9,11 @@ export function AvatarSheet({ file, onClose }: { file: File; onClose: () => void
   return (
     <ImageCropSheet
       source={file}
-      title="Profilbild"
-      confirmLabel="Als Profilbild verwenden"
+      title={tr('Profilbild')}
+      confirmLabel={tr('Als Profilbild verwenden')}
       out={256}
       round
-      note="Alle angemeldeten Personen sehen dein Profilbild – wie deinen Benutzernamen."
+      note={tr('Alle angemeldeten Personen sehen dein Profilbild – wie deinen Benutzernamen.')}
       onClose={onClose}
       onDone={async (blob) => {
         if (!me) return;

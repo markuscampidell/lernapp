@@ -8,6 +8,7 @@ import { useLibrary } from '../../state/Library';
 import { ago } from '../comments/Comments';
 import { onVisited, visitedAt } from './visits';
 import { onOpenBell, startTrail, trailSince } from './trail';
+import { tr } from '../../i18n';
 
 /** Wann die Glocke zuletzt geöffnet wurde (pro Konto, auf diesem Gerät). */
 const seenKey = (userId: string) => `lernapp-neuigkeiten-gesehen-${userId}`;
@@ -49,7 +50,7 @@ export function NewsBell({ headless = false }: { headless?: boolean }) {
       setItems(await fetchNews());
       setErr(null);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Neuigkeiten konnten nicht geladen werden.');
+      setErr(e instanceof Error ? e.message : tr('Neuigkeiten konnten nicht geladen werden.'));
     }
   }, []);
 
@@ -114,16 +115,17 @@ export function NewsBell({ headless = false }: { headless?: boolean }) {
   };
 
   return (
+    
     <>
-      {!headless && <button className="icon-btn badge-btn bell-btn" aria-label={unread ? `Neuigkeiten (${unread} neu)` : 'Neuigkeiten'} title="Neuigkeiten" onClick={() => show()}>
+      {!headless && <button className="icon-btn badge-btn bell-btn" aria-label={unread ? tr('Neuigkeiten ({0} neu)', unread) : tr('Neuigkeiten')} title={tr('Neuigkeiten')} onClick={() => show()}>
         <Icon name="bell" size={24} />
         {unread > 0 && <span className="count-badge unread">{unread > 9 ? '9+' : unread}</span>}
       </button>}
       {open && (
-        <Sheet title="Neuigkeiten" onClose={() => setOpen(false)}>
+        <Sheet title={tr('Neuigkeiten')} onClose={() => setOpen(false)}>
           {err && <p className="notice warning">{err}</p>}
-          {items === null && !err && <p className="muted small">Lädt …</p>}
-          {items && items.length === 0 && <p className="muted">Noch keine Neuigkeiten.</p>}
+          {items === null && !err && <p className="muted small">{tr('Lädt …')}</p>}
+          {items && items.length === 0 && <p className="muted">{tr('Noch keine Neuigkeiten.')}</p>}
           {items && items.length > 0 && (
             <ul className="list news-list">
               {items.map((n, i) => (

@@ -48,6 +48,8 @@ Installierbar als App (PWA) auf Handy und PC, funktioniert offline. Alle Daten b
   etwas Neues in einen geteilten Ordner legt oder eigene Einträge ändert. Was man bekommt, wählt jede Person selbst
   (z. B. auch „Änderungen an anderen Dateien“, anfangs aus).
   Antippen öffnet die Datei bzw. den Ordner. Auf iPhone/iPad nur in der zum Home-Bildschirm hinzugefügten App (ab iOS 16.4).
+- **Sprache** (Einstellungen → Auf diesem Gerät): Deutsch, Italienisch oder Englisch, pro Gerät. Texte stehen im Code auf Deutsch
+  (`tr('…')`), die Übersetzungen in `src/i18n/texts.ts`; Texte vom Server (Fehler, Benachrichtigungen) in `src/i18n/server.ts`.
 - **Einstellungen**: Speicherbelegung, Backup als ZIP exportieren/importieren, alles löschen.
 
 ## Entwickeln

@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { FolderThumb } from './Thumbs';
 import { SearchBox } from './SearchBox';
 import { EmptyState } from './EmptyState';
+import { LOCALE, tr } from '../i18n';
 
 interface Props {
   title: string;
@@ -43,7 +44,7 @@ export function FolderPicker({ title, startId = null, allowRoot, isDisabled, con
     return folders
       .filter((f) => f.name.toLowerCase().includes(q) || (f.description ?? '').toLowerCase().includes(q))
       .map((f) => ({ f, path: pathOf(folders, f.id).map((p) => p.name).join(' / ') }))
-      .sort((a, b) => a.path.localeCompare(b.path, 'de'));
+      .sort((a, b) => a.path.localeCompare(b.path, LOCALE));
   }, [folders, query]);
 
   const canPick = !inShared && (current !== null || allowRoot) && !blocked(current);
@@ -54,22 +55,22 @@ export function FolderPicker({ title, startId = null, allowRoot, isDisabled, con
       onClose={onClose}
       leading={
         current !== null && !results ? (
-          <button className="icon-btn" aria-label="Zurück" onClick={() => setCurrent(inShared ? null : folder?.parentId ?? null)}>
+          <button className="icon-btn" aria-label={tr('Zurück')} onClick={() => setCurrent(inShared ? null : folder?.parentId ?? null)}>
             <Icon name="back" />
           </button>
         ) : undefined
       }
       footer={
         <button className="btn primary grow" disabled={!canPick} onClick={() => onPick(current)}>
-          {inShared ? 'Einen geteilten Ordner öffnen' : confirmLabel ? confirmLabel(folder) : folder ? `„${folder.name}“ wählen` : 'Oberste Ebene wählen'}
+          {inShared ? tr('Einen geteilten Ordner öffnen') : confirmLabel ? confirmLabel(folder) : folder ? tr('„{0}“ wählen', folder.name) : tr('Oberste Ebene wählen')}
         </button>
       }
     >
       <div className="picker">
-        <SearchBox value={query} onChange={setQuery} placeholder="Ordner suchen" />
+        <SearchBox value={query} onChange={setQuery} placeholder={tr('Ordner suchen')} />
         {results ? (
           results.length === 0 ? (
-            <EmptyState title="Keine Treffer" />
+            <EmptyState title={tr('Keine Treffer')} />
           ) : (
             <ul className="list">
               {results.map(({ f, path }) => (
@@ -93,15 +94,16 @@ export function FolderPicker({ title, startId = null, allowRoot, isDisabled, con
             </ul>
           )
         ) : (
+          
           <>
-            <nav className="crumbs" aria-label="Pfad">
+            <nav className="crumbs" aria-label={tr('Pfad')}>
               <button onClick={() => setCurrent(null)}>
-                <Icon name="home" size={16} /> Ordner
+                <Icon name="home" size={16} />{' '}{tr('Ordner')}
               </button>
               {scope === 'shared' && (
                 <span className="crumb">
                   <Icon name="chevron" size={14} />
-                  <button onClick={() => setCurrent(SHARED_ROOT)}>Geteilt mit dir</button>
+                  <button onClick={() => setCurrent(SHARED_ROOT)}>{tr('Geteilt mit dir')}</button>
                 </span>
               )}
               {path.map((p) => (
@@ -117,15 +119,15 @@ export function FolderPicker({ title, startId = null, allowRoot, isDisabled, con
                   <Icon name="users" size={22} />
                 </span>
                 <div className="card-main">
-                  <strong className="ellipsis">Geteilt mit dir</strong>
-                  <span className="muted small ellipsis">{sharedTops.length} geteilt mit dir</span>
+                  <strong className="ellipsis">{tr('Geteilt mit dir')}</strong>
+                  <span className="muted small ellipsis">{tr('{0} geteilt mit dir', sharedTops.length)}</span>
                 </div>
                 <Icon name="chevron" />
               </button>
             )}
             {kids.length === 0 ? (
-              <EmptyState title={current ? 'Keine Unterordner' : 'Noch keine Ordner'}>
-                {current ? 'Du kannst diesen Ordner wählen.' : 'Lege zuerst im Tab „Ordner“ einen Ordner an.'}
+              <EmptyState title={current ? tr('Keine Unterordner') : tr('Noch keine Ordner')}>
+                {current ? tr('Du kannst diesen Ordner wählen.') : tr('Lege zuerst im Tab „Ordner“ einen Ordner an.')}
               </EmptyState>
             ) : (
               <ul className="list">

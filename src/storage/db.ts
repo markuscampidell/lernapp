@@ -1,4 +1,5 @@
 import type { FileItem, Folder, InboxItem } from '../domain/types';
+import { tr } from '../i18n';
 
 // Muss zu public/sw.js passen (der Service Worker schreibt geteilte Dateien in "inbox").
 const DB_NAME = 'lernapp';
@@ -21,7 +22,7 @@ function open(): Promise<IDBDatabase> {
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
-      req.onblocked = () => reject(new Error('Datenbank ist blockiert – bitte andere Tabs der App schließen.'));
+      req.onblocked = () => reject(new Error(tr('Datenbank ist blockiert – bitte andere Tabs der App schließen.')));
     });
   }
   return dbPromise;

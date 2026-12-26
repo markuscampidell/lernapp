@@ -11,6 +11,7 @@ import { TextLine } from '../../components/TextLine';
 import { FolderPicker } from '../../components/FolderPicker';
 import { ImageCropSheet, type Crop } from '../../components/ImageCropper';
 import { loadBlob } from '../../storage/blobs';
+import { tr } from '../../i18n';
 
 interface Props {
   /** Bestehender Ordner zum Bearbeiten – oder undefined für einen neuen. */
@@ -43,7 +44,7 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
     if (image === undefined && folder?.imageId) {
       const blob = await loadBlob(folder.imageId).catch(() => undefined);
       if (blob) setCropping({ blob });
-      else setErr('Das Bild konnte nicht geladen werden.');
+      else setErr(tr('Das Bild konnte nicht geladen werden.'));
     }
   };
 
@@ -59,9 +60,9 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
 
   const parent = folder ? folder.parentId : parentId;
   const isSub = parent !== null && parent !== SHARED_ROOT;
-  const noun = isSub ? 'Unterordner' : 'Ordner';
+  const newTitle = isSub ? tr('Neuer Unterordner') : tr('Neuer Ordner');
   const targetPath =
-    target === SHARED_ROOT ? 'Geteilt mit dir' : pathOf(folders, target).map((p) => p.name).join(' / ') || (scopeOf(folders, target) === 'mine' ? 'Meine Ordner' : 'Oberste Ebene');
+    target === SHARED_ROOT ? tr('Geteilt mit dir') : pathOf(folders, target).map((p) => p.name).join(' / ') || (scopeOf(folders, target) === 'mine' ? tr('Meine Ordner') : tr('Oberste Ebene'));
   // Löschen/Verschieben nur, wenn erlaubt (geteilte Ordner: Besitzer oder eigene Einträge).
   // Nur eine Person gleichzeitig bearbeitet die Details eines geteilten Ordners.
   const lock = useDetailsLock(folder, !!folder && canEditFolder(folder) && online);
@@ -84,7 +85,7 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
         onCreated?.(f);
       }
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
+      setErr(e instanceof Error ? e.message : tr('Speichern fehlgeschlagen.'));
       setBusy(false);
     }
   };
@@ -94,46 +95,48 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
     const ids = subtreeIds(folders, folder.id);
     const subCount = ids.size - 1;
     const fileCount = files.filter((f) => ids.has(f.folderId)).length;
-    const extra = [subCount > 0 && `${subCount} Unterordner`, fileCount > 0 && `${fileCount} Datei${fileCount === 1 ? '' : 'en'}`]
+    const extra = [subCount > 0 && `${subCount} ${subCount === 1 ? tr('Unterordner##1') : tr('Unterordner##n')}`, fileCount > 0 && `${fileCount} ${fileCount === 1 ? tr('Datei##1') : tr('Dateien##n')}`]
       .filter(Boolean)
-      .join(' und ');
+      .join(tr(' und '));
     const nestedShared = folder.shareId && [...ids].some((id) => id !== folder.id && isRoot(folders.find((f) => f.id === id)));
     const forAll = isRoot(folder)
-      ? '\n\nDer Ordner ist geteilt und wird für alle Mitglieder gelöscht.'
+      ? tr('\n\nDer Ordner ist geteilt und wird für alle Mitglieder gelöscht.')
       : nestedShared
-        ? '\n\nDarin liegende geteilte Ordner werden für alle Mitglieder gelöscht.'
+        ? tr('\n\nDarin liegende geteilte Ordner werden für alle Mitglieder gelöscht.')
         : '';
-    if (!confirm(`„${folder.name}“ löschen?${extra ? ` Dabei werden auch ${extra} gelöscht.` : ''}${forAll}`)) return;
+    if (!confirm(tr('„{0}“ löschen?{1}{2}', folder.name, extra ? tr(' Dabei werden auch {0} gelöscht.', extra) : '', forAll))) return;
     setBusy(true);
     try {
       await deleteFolder(folder.id);
       onClose();
       onDeleted?.();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Löschen fehlgeschlagen.');
+      setErr(e instanceof Error ? e.message : tr('Löschen fehlgeschlagen.'));
       setBusy(false);
     }
   };
 
   return (
+    
     <>
       <Sheet
-        title={folder ? 'Details' : `Neuer ${noun}`}
+        title={folder ? tr('Details') : newTitle}
         onClose={onClose}
         footer={
+          
           <>
             {canDelete && (
               <button className="btn ghost danger" onClick={remove} disabled={busy}>
-                Löschen
+                {tr('Löschen')}
               </button>
             )}
             {showSave ? (
               <button className="btn primary grow" disabled={!name.trim() || busy} onClick={save}>
-                {folder ? 'Speichern' : 'Erstellen'}
+                {folder ? tr('Speichern') : tr('Erstellen')}
               </button>
             ) : (
               <button className="btn ghost grow" onClick={onClose}>
-                Schließen
+                {tr('Schließen')}
               </button>
             )}
           </>
@@ -141,7 +144,7 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
       >
         <div className="field">
           <div className="field-label">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
           </div>
           <TextLine
             autoFocus={!folder}
@@ -149,43 +152,43 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
             onChange={setName}
             enterKeyHint="done"
             onEnter={() => name.trim() && editable && save()}
-            placeholder={isSub ? 'z. B. Kapitel 3' : 'z. B. Analysis 1'}
+            placeholder={isSub ? tr('z. B. Kapitel 3') : tr('z. B. Analysis 1')}
             maxLength={120}
             disabled={!editable}
           />
         </div>
         <div className="field">
           <div className="field-label">
-            <span>Beschreibung</span>
-            <span className="muted small">optional</span>
+            <span>{tr('Beschreibung')}</span>
+            <span className="muted small">{tr('optional')}</span>
           </div>
           {editable ? (
             <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} />
           ) : (
-            <p className="pre-wrap">{description || <span className="muted">Keine Beschreibung</span>}</p>
+            <p className="pre-wrap">{description || <span className="muted">{tr('Keine Beschreibung')}</span>}</p>
           )}
         </div>
         <div className="field" hidden={!editable}>
           <div className="field-label">
-            <span>Bild</span>
-            <span className="muted small">optional</span>
+            <span>{tr('Bild')}</span>
+            <span className="muted small">{tr('optional')}</span>
           </div>
           <div className="image-field">
-            <button className="image-pick" onClick={() => fileInput.current?.click()} aria-label="Bild wählen">
+            <button className="image-pick" onClick={() => fileInput.current?.click()} aria-label={tr('Bild wählen')}>
               {preview ? <img src={preview} alt="" /> : <Icon name="image" size={26} />}
             </button>
             <div className="image-actions">
               <button className="btn ghost small" onClick={() => fileInput.current?.click()}>
-                {preview ? 'Anderes Bild' : 'Bild wählen'}
+                {preview ? tr('Anderes Bild') : tr('Bild wählen')}
               </button>
               {preview && (
                 <button className="btn ghost small" onClick={editCrop}>
-                  Ausschnitt ändern
+                  {tr('Ausschnitt ändern')}
                 </button>
               )}
               {preview && (
                 <button className="btn ghost small danger" onClick={() => setImage(null)}>
-                  Entfernen
+                  {tr('Entfernen')}
                 </button>
               )}
             </div>
@@ -205,27 +208,27 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
         {folder && canMove && (
           <div className="field">
             <div className="field-label">
-              <span>Ort</span>
+              <span>{tr('Ort')}</span>
             </div>
             <button className="card card-btn row-card" onClick={() => setPicking(true)}>
               <Icon name="folder" />
               <div className="card-main">
                 <span className="ellipsis">{targetPath}</span>
               </div>
-              <span className="link">Verschieben</span>
+              <span className="link">{tr('Verschieben')}</span>
             </button>
           </div>
         )}
-        <DetailsLockNotice {...lock} noun="dieses Ordners" />
+        <DetailsLockNotice {...lock} noun={tr('dieses Ordners')} />
         {err && <p className="notice critical">{err}</p>}
       </Sheet>
       {cropping && (
         <ImageCropSheet
           source={cropping.blob}
           initial={cropping.crop}
-          title="Bildausschnitt"
-          confirmLabel="Übernehmen"
-          busyLabel="Wird erstellt …"
+          title={tr('Bildausschnitt')}
+          confirmLabel={tr('Übernehmen')}
+          busyLabel={tr('Wird erstellt …')}
           out={480}
           onClose={() => setCropping(null)}
           onDone={(blob, crop) => {
@@ -237,11 +240,11 @@ export function FolderEditorSheet({ folder, parentId = null, onClose, onCreated,
       )}
       {picking && folder && (
         <FolderPicker
-          title="Verschieben nach"
+          title={tr('Verschieben nach')}
           startId={target}
           allowRoot
           isDisabled={(id) => id !== folder.parentId && (!!moveProblem([folder.id], [], id) || subtreeIds(folders, folder.id).has(id ?? ''))}
-          confirmLabel={(f) => (f ? `Nach „${f.name}“` : 'Auf oberste Ebene')}
+          confirmLabel={(f) => (f ? tr('Nach „{0}“', f.name) : tr('Auf oberste Ebene'))}
           onPick={(id) => {
             setTarget(id);
             setPicking(false);

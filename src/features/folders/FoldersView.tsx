@@ -38,6 +38,7 @@ import { cloudEnabled } from '../../cloud/supabase';
 import { NewsBell } from '../news/NewsBell';
 import { fileVisitPath, markVisited } from '../news/visits';
 import { consumeArrival, endTrail, onTrailChange } from '../news/trail';
+import { tr } from '../../i18n';
 
 const norm = (s: string) => s.toLocaleLowerCase('de').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -239,22 +240,22 @@ function FolderPage({
     let msg: string;
     if (folderIds.length + fileIds.length === 1) {
       const name = folderIds.length ? folders.find((f) => f.id === folderIds[0])?.name : fullName(files.find((f) => f.id === fileIds[0])!);
-      msg = `„${name}“ löschen?`;
+      msg = tr('„{0}“ löschen?', name);
     } else {
-      const parts = [folderIds.length && `${folderIds.length} Ordner`, fileIds.length && `${fileIds.length} Datei${fileIds.length === 1 ? '' : 'en'}`].filter(Boolean);
-      msg = `${parts.join(' und ')} löschen?`;
+      const parts = [folderIds.length && `${folderIds.length} ${folderIds.length === 1 ? tr('Ordner##1') : tr('Ordner##n')}`, fileIds.length && `${fileIds.length} ${fileIds.length === 1 ? tr('Datei##1') : tr('Dateien##n')}`].filter(Boolean);
+      msg = tr('{0} löschen?', parts.join(tr(' und ')));
     }
     const extraFiles = totalFiles - fileIds.length;
-    const extra = [subCount > 0 && `${subCount} Unterordner`, extraFiles > 0 && `${extraFiles} Datei${extraFiles === 1 ? '' : 'en'}`].filter(Boolean);
-    if (extra.length) msg += ` Darin enthalten sind ${extra.join(' und ')}, die ebenfalls gelöscht werden.`;
+    const extra = [subCount > 0 && `${subCount} ${subCount === 1 ? tr('Unterordner##1') : tr('Unterordner##n')}`, extraFiles > 0 && `${extraFiles} ${extraFiles === 1 ? tr('Datei##1') : tr('Dateien##n')}`].filter(Boolean);
+    if (extra.length) msg += tr(' Darin enthalten sind {0}, die ebenfalls gelöscht werden.', extra.join(tr(' und ')));
     const sharedRoots = folderIds.map((fid) => folders.find((f) => f.id === fid)).filter((f) => isRoot(f));
-    if (sharedRoots.length) msg += `\n\n${sharedRoots.map((f) => `„${f!.name}“`).join(', ')} ist geteilt und wird für alle Mitglieder gelöscht.`;
+    if (sharedRoots.length) msg += tr('\n\n{0} ist geteilt und wird für alle Mitglieder gelöscht.', sharedRoots.map((f) => tr('„{0}“', f!.name)).join(', '));
     if (!confirm(msg)) return false;
     try {
       await deleteMany(folderIds, fileIds);
       return true;
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Löschen fehlgeschlagen.');
+      alert(e instanceof Error ? e.message : tr('Löschen fehlgeschlagen.'));
       return false;
     }
   };
@@ -333,7 +334,7 @@ function FolderPage({
               })
             }
           >
-            {all ? 'Keine' : 'Alle'}
+            {all ? tr('Keine') : tr('Alle')}
           </button>
         )}
       </span>
@@ -347,7 +348,7 @@ function FolderPage({
     const editor = k === 'flashcards' ? 'cards' : k === 'quiz' ? 'quiz' : k === 'richtext' ? 'doc' : k === 'chart' ? 'chart' : k === 'wheel' ? 'wheel' : k === 'gaps' ? 'gaps' : k === 'text' ? 'note' : null;
     if (!editor) return setEditing({ kind: 'file', file: item });
     const blob = await loadBlob(item.blobId);
-    if (!blob) return alert('Die Datei konnte nicht geladen werden – bist du online?');
+    if (!blob) return alert(tr('Die Datei konnte nicht geladen werden – bist du online?'));
     setEditing({ kind: editor, file: item, text: await blob.text() });
   };
   // ✏️ nur für Dateien mit bearbeitbarem Inhalt (Karteikarten, Quiz, Text-Dokumente, Diagramme).
@@ -390,7 +391,7 @@ function FolderPage({
 
   // Suchfeld: bleibt beim Scrollen oben (in der festen Leiste).
   const searchBox = (subfolders.length > 0 || sharedTops.length > 0 || ownFiles.length > 0 || query) && (
-    <SearchBox value={query} onChange={setQuery} placeholder="Suchen" />
+    <SearchBox value={query} onChange={setQuery} placeholder={tr('Suchen')} />
   );
 
   return (
@@ -413,14 +414,15 @@ function FolderPage({
         />
       )}
       {folder ? (
+        
         <>
           <div className="sticky-bar" ref={topBar}>
           <div className="folder-top">
-            <button className="icon-btn" aria-label="Zurück" onClick={() => goUp(folder.parentId)}>
+            <button className="icon-btn" aria-label={tr('Zurück')} onClick={() => goUp(folder.parentId)}>
               <Icon name="back" />
             </button>
-            <nav className="crumbs grow" aria-label="Pfad">
-              <button onClick={() => replace('#ordner')}>Ordner</button>
+            <nav className="crumbs grow" aria-label={tr('Pfad')}>
+              <button onClick={() => replace('#ordner')}>{tr('Ordner')}</button>
               {path.slice(0, -1).map((p) => (
                 <span key={p.id} className="crumb">
                   <Icon name="chevron" size={14} />
@@ -429,11 +431,11 @@ function FolderPage({
               ))}
             </nav>
             {showShare && (
-              <button className="icon-btn" aria-label="Personen" title="Personen" onClick={() => setSheet('share')}>
+              <button className="icon-btn" aria-label={tr('Personen')} title={tr('Personen')} onClick={() => setSheet('share')}>
                 <Icon name="users" />
               </button>
             )}
-            <button className="icon-btn" aria-label="Ordner-Details" title="Details" onClick={() => setSheet('edit')}>
+            <button className="icon-btn" aria-label={tr('Ordner-Details')} title={tr('Details')} onClick={() => setSheet('edit')}>
               <Icon name="info" />
             </button>
           </div>
@@ -453,29 +455,30 @@ function FolderPage({
             <button className="btn primary add-btn" onClick={() => setSheet('menu')} disabled={!canAdd}>
               <Icon name="plus" size={18} />
               <span className="add-btn-text">
-                Hinzufügen
-                <small>Dateien, Text-Dokumente, Karteikarten, Quiz …</small>
+                {tr('Hinzufügen')}
+                <small>{tr('Dateien, Text-Dokumente, Karteikarten, Quiz …')}</small>
               </span>
               <Icon name="chevron" size={16} />
             </button>
-            <button className="btn ghost" onClick={() => setSheet('newFolder')} disabled={!canAdd || !canSub} title={canSub ? undefined : 'Maximale Tiefe erreicht'}>
-              <Icon name="folderPlus" size={18} /> Unterordner
+            <button className="btn ghost" onClick={() => setSheet('newFolder')} disabled={!canAdd || !canSub} title={canSub ? undefined : tr('Maximale Tiefe erreicht')}>
+              <Icon name="folderPlus" size={18} />{' '}{tr('Unterordner##einer')}
             </button>
           </div>
           </div>
           {searchBox}
           </div>
-          {!canSub && !sel && <p className="muted small">Maximale Ordnertiefe ({MAX_DEPTH} Ebenen) erreicht – hier sind keine weiteren Unterordner möglich.</p>}
+          {!canSub && !sel && <p className="muted small">{tr('Maximale Ordnertiefe ({0} Ebenen) erreicht – hier sind keine weiteren Unterordner möglich.', MAX_DEPTH)}</p>}
         </>
       ) : (
+        
         <>
           <div className="sticky-bar" ref={topBar}>
           <header className="view-header">
-            <h1>Ordner</h1>
+            <h1>{tr('Ordner')}</h1>
             <div className={`view-header-actions fade${sel ? ' faded' : ''}`} aria-hidden={!!sel || undefined}>
               <NewsBell />
               <button className="btn primary" onClick={() => setSheet('newFolder')}>
-                <Icon name="plus" /> Ordner
+                <Icon name="plus" />{' '}{tr('Ordner##einer')}
               </button>
             </div>
           </header>
@@ -486,12 +489,14 @@ function FolderPage({
 
       {results ? (
         results.folders.length + results.files.length === 0 ? (
-          <EmptyState title="Keine Treffer">Gesucht wird in Namen, Beschreibungen und Dateitypen.</EmptyState>
+          <EmptyState title={tr('Keine Treffer')}>{tr('Gesucht wird in Namen, Beschreibungen und Dateitypen.')}</EmptyState>
         ) : (
+          
           <>
             {results.folders.length > 0 && (
+              
               <>
-                <h3 className="section-title">Ordner{sectionEnd('folders', results.folders.map((r) => r.f), false)}</h3>
+                <h3 className="section-title">{tr('Ordner')}{sectionEnd('folders', results.folders.map((r) => r.f), false)}</h3>
                 <ul className="list">
                   {results.folders.map(({ f, path }) => (
                     <li key={f.id}>
@@ -502,8 +507,9 @@ function FolderPage({
               </>
             )}
             {results.files.length > 0 && (
+              
               <>
-                <h3 className="section-title">Dateien{sectionEnd('files', results.files.map((r) => r.f), false)}</h3>
+                <h3 className="section-title">{tr('Dateien')}{sectionEnd('files', results.files.map((r) => r.f), false)}</h3>
                 <ul className="list">
                   {results.files.map(({ f, path }) => (
                     <li key={f.id}>
@@ -516,29 +522,30 @@ function FolderPage({
           </>
         )
       ) : (
+        
         <>
           {!folder && !cloudEnabled && subfolders.length === 0 && (
-            <EmptyState title="Noch keine Ordner">
-              Lege einen Ordner an, z. B. für ein Fach oder eine Vorlesung. Darin kannst du Unterordner und Dateien sammeln.
+            <EmptyState title={tr('Noch keine Ordner')}>
+              {tr('Lege einen Ordner an, z. B. für ein Fach oder eine Vorlesung. Darin kannst du Unterordner und Dateien sammeln.')}
             </EmptyState>
           )}
           {folder && orphan && (
             <p className="notice warning">
               {me
-                ? 'Dieser geteilte Ordner ist nicht mehr verfügbar – er wurde gelöscht oder du hast keinen Zugriff mehr. Du kannst ihn löschen.'
-                : 'Das ist ein geteilter Ordner. Melde dich in den Einstellungen an, um seinen Inhalt zu sehen.'}
+                ? tr('Dieser geteilte Ordner ist nicht mehr verfügbar – er wurde gelöscht oder du hast keinen Zugriff mehr. Du kannst ihn löschen.')
+                : tr('Das ist ein geteilter Ordner. Melde dich in den Einstellungen an, um seinen Inhalt zu sehen.')}
             </p>
           )}
           {folder && !orphan && subfolders.length === 0 && ownFiles.length === 0 && (
-            <EmptyState title="Dieser Ordner ist leer">Füge Dateien hinzu (Text, Bilder, PDFs, Präsentationen …) oder lege Unterordner an.</EmptyState>
+            <EmptyState title={tr('Dieser Ordner ist leer')}>{tr('Füge Dateien hinzu (Text, Bilder, PDFs, Präsentationen …) oder lege Unterordner an.')}</EmptyState>
           )}
           {!folder && cloudEnabled ? (
             // Übersicht: „Meine Ordner“ und „Geteilt mit dir“ – am PC nebeneinander, am Handy untereinander.
             <div className="split">
-              <section className="split-pane" aria-label="Meine Ordner">
-                <h3 className="section-title sticky-bar pane-title">Meine Ordner{subfolders.length > 0 && <span className="section-count">{subfolders.length}</span>}</h3>
+              <section className="split-pane" aria-label={tr('Meine Ordner')}>
+                <h3 className="section-title sticky-bar pane-title">{tr('Meine Ordner')}{subfolders.length > 0 && <span className="section-count">{subfolders.length}</span>}</h3>
                 {subfolders.length === 0 ? (
-                  <p className="muted small">Noch keine Ordner. Lege oben mit „Neuer Ordner“ einen an, z. B. für ein Fach.</p>
+                  <p className="muted small">{tr('Noch keine Ordner. Lege oben mit „Neuer Ordner“ einen an, z. B. für ein Fach.')}</p>
                 ) : (
                   <ul className="list">
                     {subfolders.map((f) => (
@@ -549,17 +556,18 @@ function FolderPage({
                   </ul>
                 )}
               </section>
-              <section className={`split-pane${me && sharedTops.length === 0 ? ' pc-only' : ''}`} aria-label="Geteilt mit dir">
-                <h3 className="section-title sticky-bar pane-title">Geteilt mit dir{sharedTops.length > 0 && <span className="section-count">{sharedTops.length}</span>}</h3>
+              <section className={`split-pane${me && sharedTops.length === 0 ? ' pc-only' : ''}`} aria-label={tr('Geteilt mit dir')}>
+                <h3 className="section-title sticky-bar pane-title">{tr('Geteilt mit dir')}{sharedTops.length > 0 && <span className="section-count">{sharedTops.length}</span>}</h3>
                 {!me ? (
                   <p className="muted small">
-                    Melde dich in den <button className="link" onClick={() => navigate('#einstellungen')}>Einstellungen</button> an, um Ordner mit anderen zu teilen.
+                    {tr('Melde dich in den')}{' '}<button className="link" onClick={() => navigate('#einstellungen')}>{tr('Einstellungen')}</button>{' '}{tr('an, um Ordner mit anderen zu teilen.')}
                   </p>
                 ) : sharedTops.length === 0 ? (
-                  <p className="muted small">Noch nichts mit dir geteilt.</p>
+                  <p className="muted small">{tr('Noch nichts mit dir geteilt.')}</p>
                 ) : (
+                  
                   <>
-                    {!lib.online && <p className="notice warning">Offline – geteilte Ordner sind gerade nur lesbar.</p>}
+                    {!lib.online && <p className="notice warning">{tr('Offline – geteilte Ordner sind gerade nur lesbar.')}</p>}
                     <ul className="list">
                       {sharedTops.map((f) => (
                         <li key={f.id}>
@@ -574,8 +582,8 @@ function FolderPage({
           ) : folder && subfolders.length > 0 && ownFiles.length > 0 ? (
             // Beides vorhanden: zwei Bereiche (Handy: untereinander, PC: nebeneinander), Titel bleiben beim Scrollen oben.
             <div className="split">
-              <section className="split-pane" aria-label="Unterordner">
-                <h3 className="section-title sticky-bar pane-title">Unterordner{sectionEnd('folders', subfolders)}</h3>
+              <section className="split-pane" aria-label={tr('Unterordner')}>
+                <h3 className="section-title sticky-bar pane-title">{tr('Unterordner')}{sectionEnd('folders', subfolders)}</h3>
                 <ul className="list">
                   {subfolders.map((f) => (
                     <li key={f.id}>
@@ -584,8 +592,8 @@ function FolderPage({
                   ))}
                 </ul>
               </section>
-              <section className="split-pane" aria-label="Dateien">
-                <h3 className="section-title sticky-bar pane-title">Dateien{sectionEnd('files', ownFiles)}</h3>
+              <section className="split-pane" aria-label={tr('Dateien')}>
+                <h3 className="section-title sticky-bar pane-title">{tr('Dateien')}{sectionEnd('files', ownFiles)}</h3>
                 <ul className="list">
                   {ownFiles.map((f) => (
                     <li key={f.id}>
@@ -596,10 +604,12 @@ function FolderPage({
               </section>
             </div>
           ) : (
+          
           <>
           {subfolders.length > 0 && (
+            
             <>
-              {folder && <h3 className="section-title">Unterordner{sectionEnd('folders', subfolders, false)}</h3>}
+              {folder && <h3 className="section-title">{tr('Unterordner')}{sectionEnd('folders', subfolders, false)}</h3>}
               <ul className="list">
                 {subfolders.map((f) => (
                   <li key={f.id}>
@@ -610,8 +620,9 @@ function FolderPage({
             </>
           )}
           {ownFiles.length > 0 && (
+            
             <>
-              <h3 className="section-title">Dateien{sectionEnd('files', ownFiles, false)}</h3>
+              <h3 className="section-title">{tr('Dateien')}{sectionEnd('files', ownFiles, false)}</h3>
               <ul className="list">
                 {ownFiles.map((f) => (
                   <li key={f.id}>
@@ -742,11 +753,11 @@ function FolderPage({
       )}
       {moving && (
         <FolderPicker
-          title={`${moving.folders.length + moving.files.length === 1 ? '' : `${moving.folders.length + moving.files.length} Einträge `}verschieben nach`}
+          title={tr('{0}verschieben nach', moving.folders.length + moving.files.length === 1 ? '' : tr('{0} Einträge ', moving.folders.length + moving.files.length))}
           startId={folder?.id ?? null}
           allowRoot={moving.files.length === 0}
           isDisabled={(target) => !!moveProblem(moving.folders, moving.files, target)}
-          confirmLabel={(f) => (f ? `Nach „${f.name}“ verschieben` : 'Auf oberste Ebene verschieben')}
+          confirmLabel={(f) => (f ? tr('Nach „{0}“ verschieben', f.name) : tr('Auf oberste Ebene verschieben'))}
           onPick={async (target) => {
             const m = moving;
             setMoving(null);
@@ -754,7 +765,7 @@ function FolderPage({
               await moveMany(m.folders, m.files, target);
               if (m.fromSelection) setSel(null);
             } catch (e) {
-              alert(e instanceof Error ? e.message : 'Verschieben fehlgeschlagen.');
+              alert(e instanceof Error ? e.message : tr('Verschieben fehlgeschlagen.'));
             }
           }}
           onClose={() => setMoving(null)}
@@ -825,7 +836,7 @@ function AddFilesSheet({
       onClose();
     } catch (e) {
       console.error(e);
-      setErr(folder.shareId && e instanceof Error ? e.message : 'Speichern fehlgeschlagen – evtl. ist der Gerätespeicher voll.');
+      setErr(folder.shareId && e instanceof Error ? e.message : tr('Speichern fehlgeschlagen – evtl. ist der Gerätespeicher voll.'));
       // Bereits Gespeichertes aus der Liste nehmen, damit es beim erneuten Versuch nicht doppelt landet.
       if (saved) onChange(items.slice(saved));
       setDone(null);
@@ -834,15 +845,16 @@ function AddFilesSheet({
 
   return (
     <Sheet
-      title={`${items.length} Datei${items.length === 1 ? '' : 'en'} hinzufügen`}
+      title={tr('{0} {1} hinzufügen', items.length, items.length === 1 ? tr('Datei##1') : tr('Dateien##n'))}
       onClose={() => !busy && onClose()}
       footer={
+        
         <>
           <button className="btn ghost" onClick={onMore} disabled={busy}>
-            <Icon name="plus" size={18} /> Mehr
+            <Icon name="plus" size={18} />{' '}{tr('Mehr')}
           </button>
           <button className="btn primary grow" onClick={save} disabled={busy || items.some((i) => !i.name.trim())}>
-            {busy ? `Speichert … ${done}/${items.length}` : `In „${folder.name}“ speichern`}
+            {busy ? tr('Speichert … {0}/{1}', done, items.length) : tr('In „{0}“ speichern', folder.name)}
           </button>
         </>
       }
@@ -872,22 +884,22 @@ function SelectionBar({
   // Zurück-Taste beendet den Auswahlmodus.
   useBackToClose(onClose);
   return (
-    <div className="select-bar" role="toolbar" aria-label="Auswahl">
-      <button className="icon-btn" aria-label="Auswahl beenden" onClick={onClose}>
+    <div className="select-bar" role="toolbar" aria-label={tr('Auswahl')}>
+      <button className="icon-btn" aria-label={tr('Auswahl beenden')} onClick={onClose}>
         <Icon name="close" />
       </button>
-      <strong className="grow">{count} ausgewählt</strong>
+      <strong className="grow">{tr('{0} ausgewählt', count)}</strong>
       {canMove && (
-        <button className="icon-btn" aria-label="Verschieben" title="Verschieben" onClick={onMove}>
+        <button className="icon-btn" aria-label={tr('Verschieben')} title={tr('Verschieben')} onClick={onMove}>
           <Icon name="move" />
         </button>
       )}
       {canDelete && (
-        <button className="icon-btn danger-icon" aria-label="Löschen" title="Löschen" onClick={onDelete}>
+        <button className="icon-btn danger-icon" aria-label={tr('Löschen')} title={tr('Löschen')} onClick={onDelete}>
           <Icon name="trash" />
         </button>
       )}
-      {!canMove && !canDelete && <span className="muted small">Zusammen nicht möglich</span>}
+      {!canMove && !canDelete && <span className="muted small">{tr('Zusammen nicht möglich')}</span>}
     </div>
   );
 }
@@ -901,22 +913,23 @@ function SharedInfo({ folder, onPeople }: { folder: Folder; onPeople: () => void
   const share = shareOf(folder);
   if (!share) return null;
   const count = peopleOf(share.id).length;
-  const owner = share.ownerId === me?.id ? 'dir' : userName(share.ownerId);
+  const owner = share.ownerId === me?.id ? tr('dir') : userName(share.ownerId);
   const root = folders.find((f) => f.id === share.rootId);
   // Eigener Ordner, nur auf meinen Geräten: kein "geteilt"-Hinweis, nur die Möglichkeit, Personen hinzuzufügen.
   const alone = share.ownerId === me?.id && count <= 1;
   return (
+    
     <>
       <button className="share-info" onClick={onPeople}>
         <Icon name="users" size={18} />
         <span className="grow">
-          {alone ? (isRoot(folder) ? 'Auf allen deinen Geräten · mit niemandem geteilt' : `In „${root?.name ?? '…'}“ · auf allen deinen Geräten`) : isRoot(folder) ? `Geteilt von ${owner} · ${count} ${count === 1 ? 'Person' : 'Personen'}` : `In „${root?.name ?? '…'}“ (geteilt von ${owner}) · erstellt von ${folder.createdBy === me?.id ? 'dir' : userName(folder.createdBy)}`}
+          {alone ? (isRoot(folder) ? tr('Auf allen deinen Geräten · mit niemandem geteilt') : tr('In „{0}“ · auf allen deinen Geräten', root?.name ?? '…')) : isRoot(folder) ? tr('Geteilt von {0} · {1} {2}', owner, count, count === 1 ? tr('Person##1') : tr('Personen##n')) : tr('In „{0}“ (geteilt von {1}) · erstellt von {2}', root?.name ?? '…', owner, folder.createdBy === me?.id ? tr('dir') : userName(folder.createdBy))}
         </span>
-        <span className="link">Personen</span>
+        <span className="link">{tr('Personen')}</span>
       </button>
       {!online && (
         <p className="notice warning">
-          <Icon name="cloudOff" size={18} /> Offline – du kannst geöffnete Dateien ansehen, aber nichts ändern.
+          <Icon name="cloudOff" size={18} />{' '}{tr('Offline – du kannst geöffnete Dateien ansehen, aber nichts ändern.')}
         </p>
       )}
     </>
@@ -925,18 +938,18 @@ function SharedInfo({ folder, onPeople }: { folder: Folder; onPeople: () => void
 
 type AddChoice = 'files' | 'camera' | 'video' | 'audio' | 'doc' | 'note' | 'cards' | 'quiz' | 'gaps' | 'chart' | 'wheel' | 'ai';
 const ADD_OPTIONS: { id: AddChoice; icon: IconName; title: string; short: string; text: string; touchOnly?: boolean }[] = [
-  { id: 'files', icon: 'upload', title: 'Dateien durchsuchen', short: 'Datei', text: 'PDFs, Bilder, Präsentationen, Videos … von deinem Gerät' },
-  { id: 'camera', icon: 'camera', title: 'Foto aufnehmen', short: 'Foto aufnehmen', text: 'Direkt mit der Kamera', touchOnly: true },
-  { id: 'video', icon: 'video', title: 'Video aufnehmen', short: 'Video aufnehmen', text: 'Direkt mit der Kamera filmen', touchOnly: true },
-  { id: 'audio', icon: 'mic', title: 'Audio aufnehmen', short: 'Audio aufnehmen', text: 'Mit dem Mikrofon aufnehmen' },
-  { id: 'doc', icon: 'richdoc', title: 'Text-Dokument', short: 'Dokument', text: 'Formatierter Text mit Überschriften, Listen, Checklisten und Bildern' },
-  { id: 'note', icon: 'text', title: 'Notiz', short: 'Notiz', text: 'Schnell ein paar Zeilen reiner Text' },
-  { id: 'cards', icon: 'cards', title: 'Karteikarten', short: 'Karteikarten', text: 'Vorder- und Rückseite, mit Lernmodus' },
-  { id: 'quiz', icon: 'quiz', title: 'Quiz', short: 'Quiz', text: 'Multiple Choice mit Auswertung' },
-  { id: 'gaps', icon: 'gaps', title: 'Lückentext', short: 'Lückentext', text: 'Wörter einsetzen oder selbst schreiben' },
-  { id: 'chart', icon: 'chart', title: 'Diagramm', short: 'Diagramm', text: 'Säulen, Balken, Linie, Kreis – auch in Text-Dokumente einfügbar' },
-  { id: 'wheel', icon: 'wheel', title: 'Glücksrad', short: 'Glücksrad', text: 'Zufällig auswählen – auch in Text-Dokumente einfügbar' },
-  { id: 'ai', icon: 'sparkle', title: 'Mit KI erstellen', short: 'Mit KI erstellen', text: 'Prompt für ChatGPT, Claude & Co. – Antwort einfügen, fertig' },
+  { id: 'files', icon: 'upload', title: tr('Dateien durchsuchen'), short: tr('Datei'), text: tr('PDFs, Bilder, Präsentationen, Videos … von deinem Gerät') },
+  { id: 'camera', icon: 'camera', title: tr('Foto aufnehmen'), short: tr('Foto aufnehmen'), text: tr('Direkt mit der Kamera'), touchOnly: true },
+  { id: 'video', icon: 'video', title: tr('Video aufnehmen'), short: tr('Video aufnehmen'), text: tr('Direkt mit der Kamera filmen'), touchOnly: true },
+  { id: 'audio', icon: 'mic', title: tr('Audio aufnehmen'), short: tr('Audio aufnehmen'), text: tr('Mit dem Mikrofon aufnehmen') },
+  { id: 'doc', icon: 'richdoc', title: tr('Text-Dokument'), short: tr('Dokument'), text: tr('Formatierter Text mit Überschriften, Listen, Checklisten und Bildern') },
+  { id: 'note', icon: 'text', title: tr('Notiz'), short: tr('Notiz'), text: tr('Schnell ein paar Zeilen reiner Text') },
+  { id: 'cards', icon: 'cards', title: tr('Karteikarten'), short: tr('Karteikarten'), text: tr('Vorder- und Rückseite, mit Lernmodus') },
+  { id: 'quiz', icon: 'quiz', title: tr('Quiz'), short: tr('Quiz'), text: tr('Multiple Choice mit Auswertung') },
+  { id: 'gaps', icon: 'gaps', title: tr('Lückentext'), short: tr('Lückentext'), text: tr('Wörter einsetzen oder selbst schreiben') },
+  { id: 'chart', icon: 'chart', title: tr('Diagramm'), short: tr('Diagramm'), text: tr('Säulen, Balken, Linie, Kreis – auch in Text-Dokumente einfügbar') },
+  { id: 'wheel', icon: 'wheel', title: tr('Glücksrad'), short: tr('Glücksrad'), text: tr('Zufällig auswählen – auch in Text-Dokumente einfügbar') },
+  { id: 'ai', icon: 'sparkle', title: tr('Mit KI erstellen'), short: tr('Mit KI erstellen'), text: tr('Prompt für ChatGPT, Claude & Co. – Antwort einfügen, fertig') },
 ];
 
 /** Auswahl, was in den Ordner hinzugefügt werden soll. */
@@ -945,7 +958,7 @@ function AddMenu({ onPick, onClose }: { onPick: (c: AddChoice) => void; onClose:
   const ai = ADD_OPTIONS.find((o) => o.id === 'ai')!;
   return (
     <Sheet
-      title="Hinzufügen"
+      title={tr('Hinzufügen')}
       onClose={onClose}
       footer={
         <button className="btn ghost grow add-ai-btn" onClick={() => onPick('ai')} title={ai.text}>

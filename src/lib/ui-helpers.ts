@@ -1,3 +1,5 @@
+import { LOCALE } from '../i18n';
+
 // Kleine, app-weite Helfer, die beim Start einmal eingerichtet werden.
 
 /** Strg+Mausrad und Strg +/−/0 sollen nie die ganze App vergrößern.
@@ -158,7 +160,7 @@ function clock() {
   el.className = 'app-clock';
   el.setAttribute('aria-hidden', 'true');
   document.body.appendChild(el);
-  const fmt = new Intl.DateTimeFormat('de-AT', { hour: '2-digit', minute: '2-digit' });
+  const fmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
   const tick = () => {
     el.textContent = fmt.format(new Date());
     // Genau zum nächsten Minutenwechsel wieder aktualisieren.

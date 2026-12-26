@@ -4,6 +4,7 @@ import { navigate, useRoute } from '../../lib/router';
 import { NewsBell } from './NewsBell';
 import { endTrail, hasTrail, onTrailChange, remaining, openBellHere, takeNext, trailFolder } from './trail';
 import { onVisited } from './visits';
+import { tr } from '../../i18n';
 
 /**
  * Kleine Leiste unten in der Mitte, solange man über die Glocke irgendwohin gekommen ist:
@@ -30,14 +31,15 @@ export function BellTrail() {
   const show = !away && hasTrail();
   const more = show ? remaining().length : 0;
   return (
+    
     <>
       {/* Die Neuigkeiten selbst (ohne Glocken-Knopf): gehen hier auf, wo man gerade ist. Immer an derselben Stelle,
           damit die offene Liste beim Wechseln nicht neu aufgebaut wird. */}
       <NewsBell headless />
       {show && (
-        <div className="bell-trail" role="navigation" aria-label="Neuigkeiten">
+        <div className="bell-trail" role="navigation" aria-label={tr('Neuigkeiten')}>
           <button className="bell-trail-btn" onClick={openBellHere}>
-            <Icon name="bell" size={17} /> Neuigkeiten
+            <Icon name="bell" size={17} />{' '}{tr('Neuigkeiten')}
           </button>
           {more > 0 && (
             <button
@@ -47,7 +49,7 @@ export function BellTrail() {
                 if (url) navigate(url);
               }}
             >
-              Nächste ({more}) <Icon name="chevron" size={16} />
+              {tr('Nächste ({0})', more)}{' '}<Icon name="chevron" size={16} />
             </button>
           )}
         </div>

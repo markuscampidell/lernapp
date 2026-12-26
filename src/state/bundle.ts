@@ -1,6 +1,7 @@
 import type { FileItem, Folder } from '../domain/types';
 import { subtreeIds } from '../domain/tree';
 import { fullName } from '../lib/files';
+import { tr } from '../i18n';
 
 export interface FolderInput {
   name: string;
@@ -117,7 +118,7 @@ export async function makeBundle(
   const bFiles: BundleFile[] = [];
   for (const f of files.filter((x) => fileSet.has(x.id) || all.has(x.folderId))) {
     const blob = await load(f.blobId).catch(() => undefined);
-    if (!blob) throw new Error(`„${fullName(f)}“ konnte nicht geladen werden – bist du online?`);
+    if (!blob) throw new Error(tr('„{0}“ konnte nicht geladen werden – bist du online?', fullName(f)));
     bFiles.push({
       id: f.id,
       folderId: all.has(f.folderId) ? f.folderId : null,

@@ -1,17 +1,18 @@
 // Diagramme: eigene Lern-Datei (JSON) und eingebettet in Text-Dokumente (<figure class="chart" data-chart="…">).
 // Gezeichnet wird immer als SVG aus den Daten – so bleiben Diagramme klein, scharf und bearbeitbar.
 import { newId } from '../../lib/id';
+import { LOCALE, tr } from '../../i18n';
 
 export const CHART_EXT = 'diagramm';
 export const CHART_MIME = 'application/vnd.lernapp.diagramm+json';
 
 export type ChartType = 'bar' | 'hbar' | 'line' | 'pie' | 'donut';
 export const CHART_TYPES: { id: ChartType; label: string }[] = [
-  { id: 'bar', label: 'Säulen' },
-  { id: 'hbar', label: 'Balken' },
-  { id: 'line', label: 'Linie' },
-  { id: 'pie', label: 'Kreis' },
-  { id: 'donut', label: 'Ring' },
+  { id: 'bar', label: tr('Säulen') },
+  { id: 'hbar', label: tr('Balken') },
+  { id: 'line', label: tr('Linie') },
+  { id: 'pie', label: tr('Kreis') },
+  { id: 'donut', label: tr('Ring') },
 ];
 
 export interface ChartPoint {
@@ -82,7 +83,7 @@ export const chartBlob = (c: Chart) => new Blob([JSON.stringify(cleanChart(c), n
 
 // ---------- Text-Eingabe: "Beschriftung: Wert" pro Zeile ----------
 export function pointsToText(points: ChartPoint[]): string {
-  return points.map((p) => `${p.label}: ${formatNumber(p.value)}`).join('\n');
+  return points.map((p) => `${p.label}: ${editNumber(p.value)}`).join('\n');
 }
 /** Jede Zeile: Beschriftung und Zahl (die letzte Zahl der Zeile ist der Wert). */
 export function textToPoints(text: string, old: ChartPoint[] = []): ChartPoint[] {
@@ -101,8 +102,10 @@ export function textToPoints(text: string, old: ChartPoint[] = []): ChartPoint[]
 export const PALETTE = ['#2a78d6', '#eb6834', '#1f8a4c', '#8a4fd1', '#d6a12a', '#d64575', '#1fa0a8', '#7a8a1f', '#6b6b66', '#b84a2a'];
 
 export function formatNumber(v: number): string {
-  return v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+  return v.toLocaleString(LOCALE, { maximumFractionDigits: 2 });
 }
+/** Zum Bearbeiten: ohne Tausenderpunkte, damit die Zahl beim Einlesen dieselbe bleibt (1234,5 bzw. 1234.5). */
+export const editNumber = (v: number) => v.toLocaleString(LOCALE, { maximumFractionDigits: 2, useGrouping: false });
 const fmt = (v: number, unit: string) => `${formatNumber(v)}${unit ? (unit === '%' ? '%' : ` ${unit}`) : ''}`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -146,7 +149,7 @@ export function chartSvg(c: Chart, colors: Colors = THEME): string {
 
   if (!pts.length) {
     H = 160;
-    body = `<text x="${W / 2}" y="${top + 50}" text-anchor="middle" font-size="15" fill="${colors.muted}">Noch keine Werte</text>`;
+    body = `<text x="${W / 2}" y="${top + 50}" text-anchor="middle" font-size="15" fill="${colors.muted}">${tr('Noch keine Werte')}</text>`;
   } else if (c.chart === 'pie' || c.chart === 'donut') {
     const vals = pts.map((p) => Math.max(0, p.value));
     const total = vals.reduce((a, b) => a + b, 0);
@@ -185,7 +188,7 @@ export function chartSvg(c: Chart, colors: Colors = THEME): string {
     if (inner) {
       body += `<circle cx="${cx}" cy="${cy}" r="${inner}" fill="${colors.bg ?? 'var(--surface)'}"/>`;
       body += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="20" font-weight="700" fill="${colors.text}">${esc(formatNumber(total))}</text>`;
-      body += `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="14" fill="${colors.muted}">${esc(c.unit ? `${c.unit} gesamt` : 'gesamt')}</text>`;
+      body += `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="14" fill="${colors.muted}">${esc(c.unit ? tr('{0} gesamt', c.unit) : tr('gesamt'))}</text>`;
     }
     // Legende
     const ly = top + 24 + Math.max(0, (250 - legendRows * 26) / 2);
@@ -262,7 +265,7 @@ export function chartSvg(c: Chart, colors: Colors = THEME): string {
 
   const head = title ? `<text x="${W / 2}" y="29" text-anchor="middle" font-size="20" font-weight="700" fill="${colors.text}">${esc(cut(title, 60))}</text>` : '';
   const bg = colors.bg ? `<rect width="${W}" height="${H}" fill="${colors.bg}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${font} role="img" aria-label="${esc(title || 'Diagramm')}">${bg}${head}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${font} role="img" aria-label="${esc(title || tr('Diagramm'))}">${bg}${head}${body}</svg>`;
 }
 
-export const chartText = (c: Chart) => `Diagramm: ${c.title.trim() || CHART_TYPES.find((t) => t.id === c.chart)?.label || 'Diagramm'}`;
+export const chartText = (c: Chart) => tr('Diagramm: {0}', c.title.trim() || CHART_TYPES.find((t) => t.id === c.chart)?.label || tr('Diagramm'));

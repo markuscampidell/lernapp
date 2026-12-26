@@ -3,6 +3,7 @@ import { fileKind, type FileKind } from '../../lib/files';
 import { parseCards, parseQuiz } from '../study/format';
 import { parseChart } from '../charts/chart';
 import { parseWheel } from '../wheel/wheel';
+import { tr } from '../../i18n';
 
 export type Unit = 'word' | 'image' | 'formula' | 'chart' | 'wheel' | 'check' | 'card' | 'question' | 'value' | 'entry' | 'stroke' | 'version';
 export interface ChangePart {
@@ -13,18 +14,18 @@ export interface ChangePart {
 }
 
 const NAMES: Record<Unit, [string, string]> = {
-  word: ['Wort', 'Wörter'],
-  image: ['Bild', 'Bilder'],
-  formula: ['Formel', 'Formeln'],
-  chart: ['Diagramm', 'Diagramme'],
-  wheel: ['Glücksrad', 'Glücksräder'],
-  check: ['Checklisten-Punkt', 'Checklisten-Punkte'],
-  card: ['Karte', 'Karten'],
-  question: ['Frage', 'Fragen'],
-  value: ['Wert', 'Werte'],
-  entry: ['Eintrag', 'Einträge'],
-  stroke: ['Strich (Handschrift)', 'Striche (Handschrift)'],
-  version: ['neue Version', 'neue Versionen'],
+  word: [tr('Wort##1'), tr('Wörter##n')],
+  image: [tr('Bild##1'), tr('Bilder##n')],
+  formula: [tr('Formel##1'), tr('Formeln##n')],
+  chart: [tr('Diagramm##1'), tr('Diagramme##n')],
+  wheel: [tr('Glücksrad##1'), tr('Glücksräder##n')],
+  check: [tr('Checklisten-Punkt##1'), tr('Checklisten-Punkte##n')],
+  card: [tr('Karte##1'), tr('Karten##n')],
+  question: [tr('Frage##1'), tr('Fragen##n')],
+  value: [tr('Wert##1'), tr('Werte##n')],
+  entry: [tr('Eintrag##1'), tr('Einträge##n')],
+  stroke: [tr('Strich (Handschrift)##1'), tr('Striche (Handschrift)##n')],
+  version: [tr('neue Version'), tr('neue Versionen')],
 };
 const n = (count: number, unit: Unit) => `${count} ${NAMES[unit][count === 1 ? 0 : 1]}`;
 
@@ -138,12 +139,12 @@ export function describe(parts: ChangePart[]): string {
   const out: string[] = [];
   for (const p of parts) {
     if (p.unit === 'version') {
-      out.push(p.added === 1 ? 'neue Version hochgeladen' : `${p.added} neue Versionen hochgeladen`);
+      out.push(p.added === 1 ? tr('neue Version hochgeladen') : tr('{0} neue Versionen hochgeladen', p.added));
       continue;
     }
     if (p.added) out.push(`+${n(p.added, p.unit)}`);
     if (p.removed) out.push(`−${n(p.removed, p.unit)}`);
-    if (p.changed) out.push(`${n(p.changed, p.unit)} geändert`);
+    if (p.changed) out.push(tr('{0} geändert', n(p.changed, p.unit)));
   }
-  return out.join(', ') || 'kleine Änderungen';
+  return out.join(', ') || tr('kleine Änderungen');
 }

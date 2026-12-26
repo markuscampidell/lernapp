@@ -5,6 +5,7 @@ import { useBackToClose } from '../../lib/router';
 import { Icon } from '../../components/Icon';
 import { EditingLock, EditingNotice, useEditors } from '../../cloud/editing';
 import { CommentsToggle, EDIT_START } from '../comments/Comments';
+import { tr } from '../../i18n';
 
 /** Vollbild-Ansicht für Editoren und Lernmodi (Zurück-Taste schließt). */
 export function StudyScreen({
@@ -109,7 +110,7 @@ export function StudyScreen({
   return createPortal(
     <div ref={screen} className="viewer study-screen" role="dialog" aria-modal="true" aria-label={title}>
       <header className="viewer-header">
-        <button className="icon-btn" aria-label="Schließen" onClick={onClose}>
+        <button className="icon-btn" aria-label={tr('Schließen')} onClick={onClose}>
           <Icon name="close" />
         </button>
         <div className="viewer-title">
@@ -150,13 +151,13 @@ export function Pager({
   return (
     <div className="pager">
       <div className="pager-row">
-        <button className="icon-btn" aria-label="Vorherige" disabled={index === 0} onClick={() => onIndex(index - 1)}>
+        <button className="icon-btn" aria-label={tr('Vorherige')} disabled={index === 0} onClick={() => onIndex(index - 1)}>
           <Icon name="back" />
         </button>
         <strong className="grow center-text">
-          {noun} {index + 1} von {count}
+          {tr('{0} {1} von {2}', noun, index + 1, count)}
         </strong>
-        <button className="icon-btn" aria-label="Nächste" disabled={index >= count - 1} onClick={() => onIndex(index + 1)}>
+        <button className="icon-btn" aria-label={tr('Nächste')} disabled={index >= count - 1} onClick={() => onIndex(index + 1)}>
           <Icon name="chevron" />
         </button>
       </div>

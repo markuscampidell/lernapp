@@ -30,6 +30,7 @@ import { CONTENT_H, PAGE_W, typesText } from './pages/geometry';
 import { glossLabel, MAX_GLOSS } from './gloss';
 import { extendSelectionNear, isBlankPageTarget, placeCaretNear } from './caret';
 import { afterEnter, beforeEnter, pasteIntoList } from './editing';
+import { tr } from '../../i18n';
 
 /** Lage eines Spalten-Blocks, seiner Spalten und Zeilen (für die Knöpfe oben und links). */
 interface ColBox {
@@ -370,7 +371,7 @@ export function DocEditor({
     if (addColumn(box, i, side)) afterColChange();
   };
   const deleteCol = (box: HTMLElement, i: number) => {
-    if (columnCells(box, i).some(hasContent) && !confirm('In dieser Spalte steht etwas. Spalte mit Inhalt löschen (in allen Zeilen)?')) return;
+    if (columnCells(box, i).some(hasContent) && !confirm(tr('In dieser Spalte steht etwas. Spalte mit Inhalt löschen (in allen Zeilen)?'))) return;
     editor.current?.focus();
     removeColumn(box, i);
     afterColChange();
@@ -381,7 +382,7 @@ export function DocEditor({
     afterColChange();
   };
   const deleteRow = (row: HTMLElement) => {
-    if (hasContent(row) && !confirm('In dieser Zeile steht etwas. Zeile mit Inhalt löschen?')) return;
+    if (hasContent(row) && !confirm(tr('In dieser Zeile steht etwas. Zeile mit Inhalt löschen?'))) return;
     editor.current?.focus();
     removeRow(row);
     afterColChange();
@@ -522,7 +523,7 @@ export function DocEditor({
     for (const f of files) {
       const url = await imageToDataUrl(f);
       if (!url) {
-        setErr('Dieses Bild konnte nicht gelesen werden.');
+        setErr(tr('Dieses Bild konnte nicht gelesen werden.'));
         continue;
       }
       const p = document.createElement('p');
@@ -650,7 +651,7 @@ export function DocEditor({
       setDirty(true);
       measure();
     } catch {
-      setErr('Das Bild konnte nicht gedreht werden.');
+      setErr(tr('Das Bild konnte nicht gedreht werden.'));
     } finally {
       setTurning(false);
     }
@@ -808,7 +809,7 @@ export function DocEditor({
   const tick = (li: HTMLLIElement) => {
     ensureIds();
     if (!checks.enabled) {
-      setErr('Abhaken geht, sobald das Dokument gespeichert ist.');
+      setErr(tr('Abhaken geht, sobald das Dokument gespeichert ist.'));
       return;
     }
     checks.toggle(li.dataset.id!, li.parentElement?.dataset.shared === '1');
@@ -935,7 +936,7 @@ export function DocEditor({
       if (!f.type.startsWith('image/')) continue;
       const url = await imageToDataUrl(f);
       if (!url) {
-        setErr('Dieses Bild konnte nicht gelesen werden.');
+        setErr(tr('Dieses Bild konnte nicht gelesen werden.'));
         continue;
       }
       placeImage(url);
@@ -1123,19 +1124,19 @@ export function DocEditor({
     const ed = editor.current;
     const sel = document.getSelection();
     if (!ed || !sel || !sel.rangeCount || !ed.contains(sel.anchorNode)) {
-      setGlossHint('Markiere zuerst im Text ein Wort oder einen Satz, den du erklären willst.');
+      setGlossHint(tr('Markiere zuerst im Text ein Wort oder einen Satz, den du erklären willst.'));
       return;
     }
     const r = sel.getRangeAt(0);
     const existing = glossOf(r.startContainer) ?? glossOf(r.endContainer);
     if (existing && ed.contains(existing)) return openGloss(existing);
     if (r.collapsed) {
-      setGlossHint('Markiere zuerst im Text ein Wort oder einen Satz, den du erklären willst.');
+      setGlossHint(tr('Markiere zuerst im Text ein Wort oder einen Satz, den du erklären willst.'));
       return;
     }
     const blockOf = (n: Node) => (n instanceof Element ? n : n.parentElement)?.closest('p, h2, h3, li, blockquote, pre, div.col');
     if (blockOf(r.startContainer) !== blockOf(r.endContainer)) {
-      setGlossHint('Eine Erklärung geht nur innerhalb eines Absatzes – markiere etwas weniger.');
+      setGlossHint(tr('Eine Erklärung geht nur innerhalb eines Absatzes – markiere etwas weniger.'));
       return;
     }
     const frag = r.cloneContents();
@@ -1247,12 +1248,12 @@ export function DocEditor({
   };
 
   const close = () => {
-    if (dirty && !busy && !confirm('Änderungen verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Änderungen verwerfen?'))) return;
     draft.discard();
     onClose();
   };
   const submit = async () => {
-    if (!name.trim()) return setErr('Gib dem Dokument einen Namen.');
+    if (!name.trim()) return setErr(tr('Gib dem Dokument einen Namen.'));
     const html = sanitizeHtml(editor.current?.innerHTML ?? '');
     if (await save(name, new Blob([joinDoc(html, pagesRef.current)], { type: DOC_MIME }), description)) (draft.saved(), onClose());
   };
@@ -1313,10 +1314,10 @@ export function DocEditor({
     remove: (i) => {
       const n = pageCount();
       if (n <= 1) {
-        setErr('Die einzige Seite kann nicht gelöscht werden.');
+        setErr(tr('Die einzige Seite kann nicht gelöscht werden.'));
         return;
       }
-      if (!confirm(`Seite ${i + 1} löschen? Text und Handschrift auf dieser Seite werden gelöscht.`)) return;
+      if (!confirm(tr('Seite {0} löschen? Text und Handschrift auf dieser Seite werden gelöscht.', i + 1))) return;
       reorder(Array.from({ length: n }, (_, k) => k).filter((k) => k !== i));
     },
     move: (from, to) => {
@@ -1365,30 +1366,30 @@ export function DocEditor({
   );
 
   const tools: ({ icon: IconName; label: string; on?: boolean; run: () => void } | 'sep')[] = [
-    { icon: 'undo', label: 'Rückgängig', run: () => cmd('undo') },
-    { icon: 'redo', label: 'Wiederholen', run: () => cmd('redo') },
+    { icon: 'undo', label: tr('Rückgängig'), run: () => cmd('undo') },
+    { icon: 'redo', label: tr('Wiederholen'), run: () => cmd('redo') },
     'sep',
-    { icon: 'bold', label: 'Fett', on: state.bold, run: () => cmd('bold') },
-    { icon: 'italic', label: 'Kursiv', on: state.italic, run: () => cmd('italic') },
-    { icon: 'underline', label: 'Unterstrichen', on: state.underline, run: () => cmd('underline') },
-    { icon: 'heading', label: 'Überschrift', on: state.h2, run: inCells(() => toggleBlock('h2')) },
+    { icon: 'bold', label: tr('Fett'), on: state.bold, run: () => cmd('bold') },
+    { icon: 'italic', label: tr('Kursiv'), on: state.italic, run: () => cmd('italic') },
+    { icon: 'underline', label: tr('Unterstrichen'), on: state.underline, run: () => cmd('underline') },
+    { icon: 'heading', label: tr('Überschrift'), on: state.h2, run: inCells(() => toggleBlock('h2')) },
     'sep',
-    { icon: 'alignLeft', label: 'Linksbündig', on: !state.center && !state.right, run: inCells(() => align('left')) },
-    { icon: 'alignCenter', label: 'Zentriert', on: state.center, run: inCells(() => align('center')) },
-    { icon: 'alignRight', label: 'Rechtsbündig', on: state.right, run: inCells(() => align('right')) },
+    { icon: 'alignLeft', label: tr('Linksbündig'), on: !state.center && !state.right, run: inCells(() => align('left')) },
+    { icon: 'alignCenter', label: tr('Zentriert'), on: state.center, run: inCells(() => align('center')) },
+    { icon: 'alignRight', label: tr('Rechtsbündig'), on: state.right, run: inCells(() => align('right')) },
     'sep',
-    { icon: 'listBullet', label: 'Aufzählung', on: state.ul, run: inCells(bulletList) },
-    { icon: 'listNumber', label: 'Nummerierung', on: state.ol, run: inCells(() => cmd('insertOrderedList')) },
-    { icon: 'checklist', label: 'Checkliste', on: state.check, run: inCells(toggleChecklist) },
-    { icon: 'outdent', label: 'Ausrücken (Umschalt+Tab)', run: inCells(() => indent(true)) },
-    { icon: 'indent', label: 'Einrücken (Tab)', run: inCells(() => indent(false)) },
+    { icon: 'listBullet', label: tr('Aufzählung'), on: state.ul, run: inCells(bulletList) },
+    { icon: 'listNumber', label: tr('Nummerierung'), on: state.ol, run: inCells(() => cmd('insertOrderedList')) },
+    { icon: 'checklist', label: tr('Checkliste'), on: state.check, run: inCells(toggleChecklist) },
+    { icon: 'outdent', label: tr('Ausrücken (Umschalt+Tab)'), run: inCells(() => indent(true)) },
+    { icon: 'indent', label: tr('Einrücken (Tab)'), run: inCells(() => indent(false)) },
     'sep',
-    { icon: 'image', label: 'Bild einfügen', run: () => imageInput.current?.click() },
+    { icon: 'image', label: tr('Bild einfügen'), run: () => imageInput.current?.click() },
     // Auf Handys/Tablets: direkt die Kamera öffnen – das Foto landet sofort im Dokument (nicht erst in der Galerie).
-    ...(isTouchDevice ? [{ icon: 'camera' as const, label: 'Foto aufnehmen', run: () => cameraInput.current?.click() }] : []),
+    ...(isTouchDevice ? [{ icon: 'camera' as const, label: tr('Foto aufnehmen'), run: () => cameraInput.current?.click() }] : []),
     {
       icon: 'chart',
-      label: 'Diagramm einfügen',
+      label: tr('Diagramm einfügen'),
       run: () => {
         rememberCursor();
         setInsertKind('chart');
@@ -1396,21 +1397,22 @@ export function DocEditor({
     },
     {
       icon: 'wheel',
-      label: 'Glücksrad einfügen',
+      label: tr('Glücksrad einfügen'),
       run: () => {
         rememberCursor();
         setInsertKind('wheel');
       },
     },
-    { icon: 'sigma', label: 'Formel einfügen', on: !!formula, run: () => (formula ? finishFormula() : insertFormula()) },
-    { icon: 'columns', label: 'Spalten / Tabelle einfügen', run: addColumnsBlock },
+    { icon: 'sigma', label: tr('Formel einfügen'), on: !!formula, run: () => (formula ? finishFormula() : insertFormula()) },
+    { icon: 'columns', label: tr('Spalten / Tabelle einfügen'), run: addColumnsBlock },
     'sep',
-    { icon: 'explain', label: 'Erklärung zum markierten Text', on: !!gloss, run: () => (gloss ? finishGloss() : addGloss()) },
+    { icon: 'explain', label: tr('Erklärung zum markierten Text'), on: !!gloss, run: () => (gloss ? finishGloss() : addGloss()) },
   ];
 
   const textBar = (
+    
     <>
-          <div className="doc-toolbar" role="toolbar" aria-label="Formatierung" data-no-swipe>
+          <div className="doc-toolbar" role="toolbar" aria-label={tr('Formatierung')} data-no-swipe>
             {tools.map((t, i) =>
               t === 'sep' ? (
                 <span key={i} className="toolbar-sep" aria-hidden="true" />
@@ -1442,9 +1444,9 @@ export function DocEditor({
       canUndo={history.current.undo.length > 0}
       canRedo={history.current.redo.length > 0}
       extra={
-        <div className="finger-toggle" title="Ohne Stift: mit dem Finger zeichnen. Mit Stift: Finger scrollt.">
-          <span>Finger zeichnet</span>
-          <input type="checkbox" className="switch" checked={fingerDraws} onChange={(e) => setFingerDraws(e.target.checked)} aria-label="Mit dem Finger zeichnen" />
+        <div className="finger-toggle" title={tr('Ohne Stift: mit dem Finger zeichnen. Mit Stift: Finger scrollt.')}>
+          <span>{tr('Finger zeichnet')}</span>
+          <input type="checkbox" className="switch" checked={fingerDraws} onChange={(e) => setFingerDraws(e.target.checked)} aria-label={tr('Mit dem Finger zeichnen')} />
         </div>
       }
     />
@@ -1455,23 +1457,24 @@ export function DocEditor({
       notice={<DraftNotices draft={draft} onClose={onClose} />}
       onLockClose={onClose}
       editing={file}
-      title={drawOnly ? `Zeichnen: ${name || 'Dokument'}` : file ? 'Dokument bearbeiten' : 'Neues Text-Dokument'}
+      title={drawOnly ? tr('Zeichnen: {0}', name || tr('Dokument')) : file ? tr('Dokument bearbeiten') : tr('Neues Text-Dokument')}
       onClose={close}
       bodyClass="doc-body"
       actions={
+        
         <>
           {file && !drawOnly && <DetailsButton file={file} onRenamed={setName} onDeleted={onClose} />}
           <button className="btn primary small" onClick={submit} disabled={busy}>
-            {busy ? 'Speichert …' : 'Speichern'}
+            {busy ? tr('Speichert …') : tr('Speichern')}
           </button>
         </>
       }
       bar={
         <div className="doc-bars">
           {!drawOnly && (
-            <div className="segmented mode-seg" role="radiogroup" aria-label="Eingabe">
+            <div className="segmented mode-seg" role="radiogroup" aria-label={tr('Eingabe')}>
               <button type="button" className={!penMode ? 'active' : ''} aria-pressed={!penMode} onMouseDown={(e) => e.preventDefault()} onClick={() => setPenMode(false)}>
-                <Icon name="textMode" size={16} /> Text
+                <Icon name="textMode" size={16} />{' '}{tr('Text')}
               </button>
               <button type="button" className={penMode ? 'active' : ''} aria-pressed={penMode} onMouseDown={(e) => e.preventDefault()} onClick={() => {
                   // Tippen beenden: Cursor/Tastatur weg, Auswahlen (Bild, Formel, Tabelle) aufheben
@@ -1484,7 +1487,7 @@ export function DocEditor({
                   document.getSelection()?.removeAllRanges();
                   setPenMode(true);
                 }}>
-                <Icon name="scribble" size={16} /> Stift
+                <Icon name="scribble" size={16} />{' '}{tr('Stift')}
               </button>
             </div>
           )}
@@ -1492,7 +1495,7 @@ export function DocEditor({
           {formula && (
             <div className="card formula-bar" data-no-swipe>
               <div className="field-label">
-                <span>Formel (LaTeX)</span>
+                <span>{tr('Formel (LaTeX)')}</span>
                 <span className="muted small">{String.raw`z. B. \frac{a}{b}, x^2, \sqrt{x}, \int_0^1`}</span>
               </div>
               <textarea
@@ -1512,15 +1515,15 @@ export function DocEditor({
                 autoCorrect="off"
               />
               <div className="toggle-row small-toggle">
-                <span>In eigener Zeile (zentriert)</span>
+                <span>{tr('In eigener Zeile (zentriert)')}</span>
                 <input type="checkbox" className="switch" checked={display} onChange={(e) => updateFormula({ display: e.target.checked })} />
               </div>
               <div className="input-row">
                 <button className="btn ghost danger" onClick={deleteFormula}>
-                  <Icon name="trash" size={18} /> Löschen
+                  <Icon name="trash" size={18} />{' '}{tr('Löschen')}
                 </button>
                 <button className="btn primary grow" onClick={finishFormula}>
-                  Fertig
+                  {tr('Fertig')}
                 </button>
               </div>
             </div>
@@ -1536,14 +1539,14 @@ export function DocEditor({
           {gloss && (
             <div className="card formula-bar gloss-bar" data-no-swipe>
               <div className="field-label">
-                <span className="ellipsis">Erklärung zu „{gloss.label}“</span>
+                <span className="ellipsis">{tr('Erklärung zu „{0}“', gloss.label)}</span>
               </div>
               <textarea
                 autoFocus
                 rows={3}
                 value={gloss.text}
                 maxLength={MAX_GLOSS}
-                placeholder="Was bedeutet das? z. B. Übersetzung, Definition oder was mit dem Satz gemeint ist"
+                placeholder={tr('Was bedeutet das? z. B. Übersetzung, Definition oder was mit dem Satz gemeint ist')}
                 onChange={(e) => {
                   const text = e.target.value;
                   gloss.el.dataset.gloss = text;
@@ -1557,31 +1560,31 @@ export function DocEditor({
                   }
                 }}
               />
-              <p className="muted small">Beim Lesen ist der Text unterstrichen – antippen zeigt die Erklärung. Formeln mit $…$ gehen auch.</p>
+              <p className="muted small">{tr('Beim Lesen ist der Text unterstrichen – antippen zeigt die Erklärung. Formeln mit $…$ gehen auch.')}</p>
               <div className="input-row">
                 <button className="btn ghost danger" onClick={removeGloss}>
-                  <Icon name="trash" size={18} /> Erklärung entfernen
+                  <Icon name="trash" size={18} />{' '}{tr('Erklärung entfernen')}
                 </button>
                 <button className="btn primary grow" onClick={finishGloss}>
-                  Fertig
+                  {tr('Fertig')}
                 </button>
               </div>
             </div>
           )}
           {checklist && inShared && (
             <div className="card checklist-bar" data-no-swipe onMouseDown={(e) => e.target === e.currentTarget && e.preventDefault()}>
-              <div className="segmented" role="radiogroup" aria-label="Wer hakt ab?">
+              <div className="segmented" role="radiogroup" aria-label={tr('Wer hakt ab?')}>
                 <button type="button" className={!listShared ? 'active' : ''} aria-pressed={!listShared} onMouseDown={(e) => e.preventDefault()} onClick={() => setShared(false)}>
-                  <Icon name="user" size={16} /> Jeder für sich
+                  <Icon name="user" size={16} />{' '}{tr('Jeder für sich')}
                 </button>
                 <button type="button" className={listShared ? 'active' : ''} aria-pressed={listShared} onMouseDown={(e) => e.preventDefault()} onClick={() => setShared(true)}>
-                  <Icon name="users" size={16} /> Gemeinsam
+                  <Icon name="users" size={16} />{' '}{tr('Gemeinsam')}
                 </button>
               </div>
               <p className="muted small">
                 {listShared
-                  ? 'Häkchen gelten für alle Personen im geteilten Ordner.'
-                  : 'Jede Person hakt für sich ab – deine Häkchen siehst nur du (auf allen deinen Geräten).'}
+                  ? tr('Häkchen gelten für alle Personen im geteilten Ordner.')
+                  : tr('Jede Person hakt für sich ab – deine Häkchen siehst nur du (auf allen deinen Geräten).')}
               </p>
             </div>
           )}
@@ -1591,28 +1594,29 @@ export function DocEditor({
                 <Icon name={embedData.kind === 'chart' ? 'chart' : 'wheel'} size={16} /> {embedTitle(embedData)}
               </strong>
               <button className="btn ghost small danger" onClick={deleteEmbed}>
-                <Icon name="trash" size={16} /> Löschen
+                <Icon name="trash" size={16} />{' '}{tr('Löschen')}
               </button>
               <button className="btn ghost small" onClick={embedCopy.run} disabled={!embedCopy.prepared}>
-                <Icon name={embedCopy.done ? 'check' : 'copy'} size={16} /> {embedCopy.done ? 'Kopiert' : 'Kopieren'}
+                <Icon name={embedCopy.done ? 'check' : 'copy'} size={16} /> {embedCopy.done ? tr('Kopiert') : tr('Kopieren')}
               </button>
               <button className="btn primary small" onClick={() => setEmbedEdit({ el: embedEl, kind: embedData.kind, embed: embedData })}>
-                <Icon name="edit" size={16} /> Bearbeiten
+                <Icon name="edit" size={16} />{' '}{tr('Bearbeiten')}
               </button>
             </div>
           )}
-          {!drawOnly && !penMode && <p className="muted small bar-hint">Mit dem Stift kannst du jederzeit direkt auf die Seiten schreiben.</p>}
+          {!drawOnly && !penMode && <p className="muted small bar-hint">{tr('Mit dem Stift kannst du jederzeit direkt auf die Seiten schreiben.')}</p>}
         </div>
       }
     >
       <div className="doc-editor">
         {!drawOnly && (
+          
           <>
-            <TextLine autoFocus={!file} value={name} onChange={(v) => (setName(v), setDirty(true))} placeholder="Titel des Dokuments" maxLength={120} className="doc-title" enterKeyHint="next" onEnter={() => editor.current?.focus()} />
+            <TextLine autoFocus={!file} value={name} onChange={(v) => (setName(v), setDirty(true))} placeholder={tr('Titel des Dokuments')} maxLength={120} className="doc-title" enterKeyHint="next" onEnter={() => editor.current?.focus()} />
             <TextLine
               value={description}
               onChange={(v) => (setDescription(v), setDirty(true))}
-              placeholder="Beschreibung (optional)"
+              placeholder={tr('Beschreibung (optional)')}
               maxLength={500}
               className="doc-desc"
               enterKeyHint="next"
@@ -1628,6 +1632,7 @@ export function DocEditor({
           ink={inkInput}
           sizerRef={wrap}
           overlay={
+            
             <>
               {colBoxes.filter((b) => b.box === activeCols).map((b, bi) => {
                 const n = b.cols.length;
@@ -1643,21 +1648,21 @@ export function DocEditor({
                     <div className="cols-overlay cols-top" style={{ left: b.left, top: b.top - 34, width: b.width }}>
                       {b.cols.map((c, ci) => (
                         <div key={ci} className="col-bar" style={{ left: c.left, width: c.width }}>
-                          {ci === 0 && n < MAX_COLS ? btn('Spalte links einfügen', 'colAddLeft', () => addCol(b.box, ci, 'left')) : <span className="col-bar-gap" />}
-                          {btn('Spalte löschen', 'trash', () => deleteCol(b.box, ci), true)}
-                          {n < MAX_COLS ? btn('Spalte rechts einfügen', 'colAddRight', () => addCol(b.box, ci, 'right')) : <span className="col-bar-gap" />}
+                          {ci === 0 && n < MAX_COLS ? btn(tr('Spalte links einfügen'), 'colAddLeft', () => addCol(b.box, ci, 'left')) : <span className="col-bar-gap" />}
+                          {btn(tr('Spalte löschen'), 'trash', () => deleteCol(b.box, ci), true)}
+                          {n < MAX_COLS ? btn(tr('Spalte rechts einfügen'), 'colAddRight', () => addCol(b.box, ci, 'right')) : <span className="col-bar-gap" />}
                         </div>
                       ))}
                     </div>
                     {/* Links: Ecke = Zeile oben einfügen; pro Zeile löschen / darunter einfügen */}
                     <div className="cols-overlay cols-corner" style={{ left: b.left - 32, top: b.top - 34 }}>
-                      {b.rows[0] && btn('Zeile oben einfügen', 'rowAddAbove', () => addRowAt(b.rows[0].el, 'above'))}
+                      {b.rows[0] && btn(tr('Zeile oben einfügen'), 'rowAddAbove', () => addRowAt(b.rows[0].el, 'above'))}
                     </div>
                     <div className="cols-overlay cols-side" style={{ left: b.left - 32, top: b.top, height: b.height }}>
                       {b.rows.map((r, ri) => (
                         <div key={ri} className="row-bar" style={{ top: r.top, height: r.height }}>
-                          {btn('Zeile löschen', 'trash', () => deleteRow(r.el), true)}
-                          {btn('Zeile darunter einfügen', 'rowAddBelow', () => addRowAt(r.el, 'below'))}
+                          {btn(tr('Zeile löschen'), 'trash', () => deleteRow(r.el), true)}
+                          {btn(tr('Zeile darunter einfügen'), 'rowAddBelow', () => addRowAt(r.el, 'below'))}
                         </div>
                       ))}
                     </div>
@@ -1677,20 +1682,20 @@ export function DocEditor({
                   >
                     {(
                       [
-                        ['left', 'rotateLeft', '90° nach links drehen'],
-                        ['right', 'rotateRight', '90° nach rechts drehen'],
-                        ['flipH', 'flipH', 'Horizontal spiegeln (links ↔ rechts)'],
-                        ['flipV', 'flipV', 'Vertikal spiegeln (oben ↔ unten)'],
+                        ['left', 'rotateLeft', tr('90° nach links drehen')],
+                        ['right', 'rotateRight', tr('90° nach rechts drehen')],
+                        ['flipH', 'flipH', tr('Horizontal spiegeln (links ↔ rechts)')],
+                        ['flipV', 'flipV', tr('Vertikal spiegeln (oben ↔ unten)')],
                       ] as const
                     ).map(([op, icon, label]) => (
                       <button key={op} type="button" aria-label={label} title={label} disabled={turning} onClick={() => transformImage(op)}>
                         <Icon name={icon} size={18} />
                       </button>
                     ))}
-                    <button type="button" aria-label="Bild nach oben verschieben" title="Nach oben verschieben" onClick={() => stepImage(-1)}>
+                    <button type="button" aria-label={tr('Bild nach oben verschieben')} title={tr('Nach oben verschieben')} onClick={() => stepImage(-1)}>
                       <Icon name="arrowUp" size={18} />
                     </button>
-                    <button type="button" aria-label="Bild nach unten verschieben" title="Nach unten verschieben" onClick={() => stepImage(1)}>
+                    <button type="button" aria-label={tr('Bild nach unten verschieben')} title={tr('Nach unten verschieben')} onClick={() => stepImage(1)}>
                       <Icon name="arrowDown" size={18} />
                     </button>
                   </div>
@@ -1707,7 +1712,7 @@ export function DocEditor({
             suppressContentEditableWarning
             role="textbox"
             aria-multiline="true"
-            aria-label="Inhalt"
+            aria-label={tr('Inhalt')}
             data-no-swipe
             onInput={(e) => {
               lastWasInk.current = false;
@@ -1725,7 +1730,7 @@ export function DocEditor({
             onPaste={onPaste}
           />
         </PagedDoc>
-        {image && <p className="muted small">Bild ausgewählt: an den Ecken/Kanten ziehen zum Vergrößern/Verkleinern, mit den Knöpfen am Rand drehen oder spiegeln, Ausrichten mit der Leiste, Entf/⌫ löscht es.</p>}
+        {image && <p className="muted small">{tr('Bild ausgewählt: an den Ecken/Kanten ziehen zum Vergrößern/Verkleinern, mit den Knöpfen am Rand drehen oder spiegeln, Ausrichten mit der Leiste, Entf/⌫ löscht es.')}</p>}
         <input
           ref={cameraInput}
           type="file"
@@ -1749,7 +1754,7 @@ export function DocEditor({
           }}
         />
         {err && <p className="notice critical">{err}</p>}
-        {checks.notReady && <p className="notice warning">Häkchen werden noch nicht synchronisiert: Bitte supabase/005_checklisten.sql im Supabase „SQL Editor“ ausführen.</p>}
+        {checks.notReady && <p className="notice warning">{tr('Häkchen werden noch nicht synchronisiert: Bitte supabase/005_checklisten.sql im Supabase „SQL Editor“ ausführen.')}</p>}
       </div>
       {paperFor !== null && pages[paperFor] && <PaperSheet page={pages[paperFor]} index={paperFor} onApply={applyPaper} onClose={() => setPaperFor(null)} />}
       {insertKind && (

@@ -11,6 +11,7 @@ import type { Draft } from '../../storage/drafts';
 import { useStudySave } from './useStudySave';
 import { DetailsButton } from './DetailsButton';
 import { MathPreview } from '../../components/MathText';
+import { tr } from '../../i18n';
 
 /** Karteikarten anlegen/bearbeiten: eine Karte pro Seite (Vorder- und Rückseite). */
 export function CardsEditor({ file, folderId, initial, initialName, initialDescription, restore, onClose }: { file?: FileItem; folderId?: string; initial?: Card[]; initialName?: string; initialDescription?: string; restore?: Draft; onClose: () => void }) {
@@ -37,7 +38,7 @@ export function CardsEditor({ file, folderId, initial, initialName, initialDescr
     go(index + 1);
   };
   const remove = () => {
-    if ((card.front.trim() || card.back.trim()) && !confirm('Diese Karte löschen?')) return;
+    if ((card.front.trim() || card.back.trim()) && !confirm(tr('Diese Karte löschen?'))) return;
     if (cards.length === 1) setCards([newCard()]);
     else {
       setCards((prev) => prev.filter((c) => c.id !== card.id));
@@ -45,13 +46,13 @@ export function CardsEditor({ file, folderId, initial, initialName, initialDescr
     }
   };
   const close = () => {
-    if (dirty && !busy && !confirm('Änderungen verwerfen?')) return;
+    if (dirty && !busy && !confirm(tr('Änderungen verwerfen?'))) return;
     draft.discard();
     onClose();
   };
   const submit = async () => {
-    if (!name.trim()) return setErr('Gib den Karteikarten einen Namen.');
-    if (filled === 0) return setErr('Füge mindestens eine Karte hinzu.');
+    if (!name.trim()) return setErr(tr('Gib den Karteikarten einen Namen.'));
+    if (filled === 0) return setErr(tr('Füge mindestens eine Karte hinzu.'));
     if (await save(name, cardsBlob(cards), description)) (draft.saved(), onClose());
   };
 
@@ -60,14 +61,15 @@ export function CardsEditor({ file, folderId, initial, initialName, initialDescr
       notice={<DraftNotices draft={draft} onClose={onClose} />}
       onLockClose={onClose}
       editing={file}
-      title={file ? 'Karteikarten bearbeiten' : 'Neue Karteikarten'}
-      subtitle={`${filled} ${filled === 1 ? 'Karte' : 'Karten'}`}
+      title={file ? tr('Karteikarten bearbeiten') : tr('Neue Karteikarten')}
+      subtitle={`${filled} ${filled === 1 ? tr('Karte##1') : tr('Karten##n')}`}
       onClose={close}
       actions={
+        
         <>
           {file && <DetailsButton file={file} onRenamed={setName} onDeleted={onClose} />}
           <button className="btn primary small" onClick={submit} disabled={busy}>
-            {busy ? 'Speichert …' : 'Speichern'}
+            {busy ? tr('Speichert …') : tr('Speichern')}
           </button>
         </>
       }
@@ -75,34 +77,34 @@ export function CardsEditor({ file, folderId, initial, initialName, initialDescr
       <div className="study-form">
         <div className="field">
           <div className="field-label">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
           </div>
-          <TextLine autoFocus={!file} value={name} onChange={setName} placeholder="z. B. Vokabeln Kapitel 1" maxLength={120} enterKeyHint="next" onEnter={() => frontRef.current?.focus()} />
+          <TextLine autoFocus={!file} value={name} onChange={setName} placeholder={tr('z. B. Vokabeln Kapitel 1')} maxLength={120} enterKeyHint="next" onEnter={() => frontRef.current?.focus()} />
         </div>
         <DescriptionField value={description} onChange={setDescription} />
 
-        <Pager index={index} count={cards.length} noun="Karte" onIndex={go} />
+        <Pager index={index} count={cards.length} noun={tr('Karte')} onIndex={go} />
 
         <div className="card edit-card">
           <label className="field">
-            <span className="field-label">Vorderseite</span>
-            <textarea ref={frontRef} rows={4} value={card.front} onChange={(e) => update({ front: e.target.value })} placeholder="Begriff oder Frage" />
+            <span className="field-label">{tr('Vorderseite')}</span>
+            <textarea ref={frontRef} rows={4} value={card.front} onChange={(e) => update({ front: e.target.value })} placeholder={tr('Begriff oder Frage')} />
             <MathPreview text={card.front} />
           </label>
           <label className="field">
-            <span className="field-label">Rückseite</span>
-            <textarea rows={4} value={card.back} onChange={(e) => update({ back: e.target.value })} placeholder="Erklärung oder Antwort" />
+            <span className="field-label">{tr('Rückseite')}</span>
+            <textarea rows={4} value={card.back} onChange={(e) => update({ back: e.target.value })} placeholder={tr('Erklärung oder Antwort')} />
             <MathPreview text={card.back} />
           </label>
-        <p className="muted small math-hint">Formeln: <code>$x^2$</code> im Text, <code>$$\int_0^1 x\,dx$$</code> in eigener Zeile.</p>
+        <p className="muted small math-hint">{tr('Formeln:')}{' '}<code>$x^2$</code>{' '}{tr('im Text,')}{' '}<code>$$\int_0^1 x\,dx$$</code>{' '}{tr('in eigener Zeile.')}</p>
         </div>
 
         <div className="input-row">
           <button className="btn ghost danger" onClick={remove}>
-            <Icon name="trash" size={18} /> Karte löschen
+            <Icon name="trash" size={18} />{' '}{tr('Karte löschen')}
           </button>
           <button className="btn primary grow" onClick={add}>
-            <Icon name="plus" size={18} /> Neue Karte
+            <Icon name="plus" size={18} />{' '}{tr('Neue Karte')}
           </button>
         </div>
         {err && <p className="notice critical">{err}</p>}

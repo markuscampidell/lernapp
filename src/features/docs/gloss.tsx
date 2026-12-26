@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { Icon } from '../../components/Icon';
 import { MathText } from '../../components/MathText';
+import { tr } from '../../i18n';
 
 export const MAX_GLOSS = 3000;
 
@@ -20,12 +21,12 @@ export function GlossPanel({ label, text, onClose }: { label: string; text: stri
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <aside className="card gloss-panel" role="dialog" aria-label={`Erklärung zu „${label}“`} data-no-swipe>
+    <aside className="card gloss-panel" role="dialog" aria-label={tr('Erklärung zu „{0}“', label)} data-no-swipe>
       <div className="gloss-head">
         <span className="gloss-kicker muted small">
-          <Icon name="explain" size={15} /> Erklärung
+          <Icon name="explain" size={15} />{' '}{tr('Erklärung')}
         </span>
-        <button className="icon-btn small" aria-label="Schließen" onClick={onClose}>
+        <button className="icon-btn small" aria-label={tr('Schließen')} onClick={onClose}>
           <Icon name="close" size={18} />
         </button>
       </div>

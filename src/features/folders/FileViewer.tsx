@@ -21,6 +21,7 @@ import { openLightbox } from '../../components/Lightbox';
 import { GapsPanel } from '../gaps/GapsPanel';
 import { NotePanel } from './NoteSheet';
 import { RailSlot } from '../../components/SideRail';
+import { LANG, tr } from '../../i18n';
 
 const MAX_TEXT = 2 * 1024 * 1024;
 
@@ -97,7 +98,7 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
       await navigator.share({ files: [new File([blob], name, { type: file.mime })], title: file.name });
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return; // abgebrochen
-      alert('Senden hat nicht geklappt – die Datei wird stattdessen heruntergeladen.');
+      alert(tr('Senden hat nicht geklappt – die Datei wird stattdessen heruntergeladen.'));
       downloadBlob(blob, name);
     }
   };
@@ -115,17 +116,17 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
   if (missing)
     body = (
       <p className="notice critical">
-        {file.shareId ? 'Die Datei konnte nicht geladen werden – bist du online?' : 'Der Inhalt dieser Datei wurde nicht gefunden.'}
+        {file.shareId ? tr('Die Datei konnte nicht geladen werden – bist du online?') : tr('Der Inhalt dieser Datei wurde nicht gefunden.')}
       </p>
     );
-  else if (!blob || !url) body = <p className="muted">Lädt …</p>;
+  else if (!blob || !url) body = <p className="muted">{tr('Lädt …')}</p>;
   else if (kind === 'image')
     body = (
       <img
         className="viewer-media zoomable"
         src={url}
         alt={file.name}
-        title="Vergrößern"
+        title={tr('Vergrößern')}
         onClick={() => openLightbox({ src: url, alt: file.name })}
       />
     );
@@ -142,16 +143,16 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
   else
     body = (
       <div className="empty viewer-fallback">
-        <p className="empty-title">Keine Vorschau für {KIND_LABEL[kind] === 'Datei' ? 'diesen Dateityp' : `${KIND_LABEL[kind]}en`}</p>
-        <p className="muted">Öffne die Datei mit einer passenden App auf deinem Gerät.</p>
+        <p className="empty-title">{tr('Keine Vorschau für {0}', kind === 'other' || LANG !== 'de' ? tr('diesen Dateityp') : `${KIND_LABEL[kind]}en`)}</p>
+        <p className="muted">{tr('Öffne die Datei mit einer passenden App auf deinem Gerät.')}</p>
         <div className="input-row center">
           {shareable && (
             <button className="btn primary" onClick={share}>
-              <Icon name="share" size={18} /> Öffnen mit …
+              <Icon name="share" size={18} />{' '}{tr('Öffnen mit …')}
             </button>
           )}
           <button className={`btn ${shareable ? 'ghost' : 'primary'}`} onClick={() => downloadBlob(blob, name)}>
-            <Icon name="download" size={18} /> Herunterladen
+            <Icon name="download" size={18} />{' '}{tr('Herunterladen')}
           </button>
         </div>
       </div>
@@ -162,7 +163,7 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
   return (
     <div className="viewer" data-kind={kind} role="dialog" aria-modal="true" aria-label={title}>
       <header className="viewer-header">
-        <button className="icon-btn" aria-label="Schließen" onClick={onClose}>
+        <button className="icon-btn" aria-label={tr('Schließen')} onClick={onClose}>
           <Icon name="back" />
         </button>
         <div className="viewer-title">
@@ -172,24 +173,24 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
           </span>
         </div>
         {(kind === 'pdf' || kind === 'image' || kind === 'text' || kind === 'video' || kind === 'audio') && (
-          <button className="icon-btn" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen" onClick={open} disabled={!url}>
+          <button className="icon-btn" aria-label={tr('In neuem Tab öffnen')} title={tr('In neuem Tab öffnen')} onClick={open} disabled={!url}>
             <Icon name="open" />
           </button>
         )}
         {cloudEnabled && !isOrphan(file.folderId) && (
-          <button className="icon-btn" aria-label="Personen" title="Personen" onClick={() => setSharing(true)}>
+          <button className="icon-btn" aria-label={tr('Personen')} title={tr('Personen')} onClick={() => setSharing(true)}>
             <Icon name="users" />
           </button>
         )}
         {shareable && (
-          <button className="icon-btn" aria-label="An andere App senden" title="An andere App senden" onClick={share}>
+          <button className="icon-btn" aria-label={tr('An andere App senden')} title={tr('An andere App senden')} onClick={share}>
             <Icon name="share" />
           </button>
         )}
-        <button className="icon-btn" aria-label="Herunterladen" title="Herunterladen" onClick={() => blob && downloadBlob(blob, name)} disabled={!blob}>
+        <button className="icon-btn" aria-label={tr('Herunterladen')} title={tr('Herunterladen')} onClick={() => blob && downloadBlob(blob, name)} disabled={!blob}>
           <Icon name="download" />
         </button>
-        <button className="icon-btn" aria-label="Details" title="Details" onClick={() => setEditing(true)}>
+        <button className="icon-btn" aria-label={tr('Details')} title={tr('Details')} onClick={() => setEditing(true)}>
           <Icon name="info" />
         </button>
       </header>
@@ -202,7 +203,7 @@ export function FileViewer({ file: initial, onClose, openComments }: { file: Fil
             {file.description && <p className="break">{file.description}</p>}
             <p className="muted small">
               <Icon name="folder" size={14} /> {where}
-              {file.shareId && ` · hinzugefügt von ${file.createdBy === me?.id ? 'dir' : userName(file.createdBy)}`}
+              {file.shareId && tr(' · hinzugefügt von {0}', file.createdBy === me?.id ? tr('dir') : userName(file.createdBy))}
             </p>
           </div>
         )}

@@ -4,6 +4,7 @@ import { pathOf } from '../domain/tree';
 import { fullName, kindOf } from '../lib/files';
 import { newId } from '../lib/id';
 import { db, write } from './db';
+import { tr } from '../i18n';
 
 const MANIFEST = 'lernapp-backup.json';
 
@@ -39,7 +40,7 @@ export async function exportBackup(onProgress?: (msg: string) => void): Promise<
   const manifestFiles: Manifest['files'] = [];
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    onProgress?.(`Datei ${i + 1} von ${files.length} …`);
+    onProgress?.(tr('Datei {0} von {1} …', i + 1, files.length));
     const blob = await db.getBlob(f.blobId);
     if (!blob) continue;
     const dir = pathOf(folders, f.folderId).map((p) => safe(p.name)).join('/');
@@ -64,7 +65,7 @@ export async function exportBackup(onProgress?: (msg: string) => void): Promise<
   const manifest: Manifest = { app: 'lernapp', version: 1, exportedAt: new Date().toISOString(), folders, files: manifestFiles, blobs };
   entries[MANIFEST] = strToU8(JSON.stringify(manifest, null, 2));
 
-  onProgress?.('ZIP wird erstellt …');
+  onProgress?.(tr('ZIP wird erstellt …'));
   const data = await new Promise<Uint8Array>((res, rej) => zip(entries, (err, out) => (err ? rej(err) : res(out))));
   return new Blob([data], { type: 'application/zip' });
 }
@@ -77,9 +78,9 @@ export async function importBackup(file: Blob, replaceAll: boolean): Promise<{ f
   const buf = new Uint8Array(await file.arrayBuffer());
   const unzipped = await new Promise<Unzipped>((res, rej) => unzip(buf, (err, out) => (err ? rej(err) : res(out))));
   const raw = unzipped[MANIFEST];
-  if (!raw) throw new Error('Das ist kein Lernapp-Backup (lernapp-backup.json fehlt).');
+  if (!raw) throw new Error(tr('Das ist kein Lernapp-Backup (lernapp-backup.json fehlt).'));
   const m = JSON.parse(strFromU8(raw)) as Manifest;
-  if (m.app !== 'lernapp') throw new Error('Das ist kein Lernapp-Backup.');
+  if (m.app !== 'lernapp') throw new Error(tr('Das ist kein Lernapp-Backup.'));
 
   // Beim Hinzufügen neue IDs vergeben, damit nichts überschrieben wird.
   const ids = new Map<string, string>();

@@ -15,6 +15,7 @@ import { parseWheel } from '../wheel/wheel';
 import { PagedDoc } from './pages/PagedDoc';
 import { splitDoc } from './pages/ink';
 import { GlossPanel, glossLabel } from './gloss';
+import { tr } from '../../i18n';
 
 /** Drehbare Glücksräder im Dokument (je Figur eine React-Wurzel). */
 const WHEEL_ROOTS = new WeakMap<Element, Root>();
@@ -86,8 +87,8 @@ export function DocPanel({ file, text }: { file: FileItem; text: string }) {
       if (!p) return;
       await copyPrepared(p);
       const label = copyBtn.lastChild;
-      if (label) label.textContent = ' Kopiert';
-      setTimeout(() => label && (label.textContent = ' Kopieren'), 2000);
+      if (label) label.textContent = tr(' Kopiert');
+      setTimeout(() => label && (label.textContent = tr(' Kopieren')), 2000);
       return;
     }
     const g = t.closest?.('span.gloss') as HTMLElement | null;
@@ -115,10 +116,10 @@ export function DocPanel({ file, text }: { file: FileItem; text: string }) {
     <div className="doc-panel">
       {editable && !editing && (
         <SideRail>
-          <RailButton primary icon="edit" label="Bearbeiten" onClick={() => setEditing('edit')} />
+          <RailButton primary icon="edit" label={tr('Bearbeiten')} onClick={() => setEditing('edit')} />
         </SideRail>
       )}
-      {checks.notReady && <p className="notice warning">Häkchen werden noch nicht synchronisiert: Bitte supabase/005_checklisten.sql im Supabase „SQL Editor“ ausführen.</p>}
+      {checks.notReady && <p className="notice warning">{tr('Häkchen werden noch nicht synchronisiert: Bitte supabase/005_checklisten.sql im Supabase „SQL Editor“ ausführen.')}</p>}
       {/* Der Editor öffnet sich darüber (im selben Bereich) – dann gehören Zoom & Seitenanzeige ihm, nicht der Ansicht dahinter */}
       <PagedDoc pages={doc.pages} flowRef={article} controls={!editing}>
         <article ref={article} className="doc-content" onClick={onClick} dangerouslySetInnerHTML={{ __html: html || '<p><br></p>' }} />
@@ -135,7 +136,7 @@ function EmbedCopyButton({ embed }: { embed: EmbedData }) {
   const copy = useEmbedCopy(stable);
   return (
     <button type="button" className="btn ghost small" onClick={copy.run} disabled={!copy.prepared}>
-      <Icon name={copy.done ? 'check' : 'copy'} size={16} /> {copy.done ? 'Kopiert' : 'Kopieren'}
+      <Icon name={copy.done ? 'check' : 'copy'} size={16} /> {copy.done ? tr('Kopiert') : tr('Kopieren')}
     </button>
   );
 }

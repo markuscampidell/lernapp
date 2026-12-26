@@ -3,6 +3,7 @@ import type { FileItem } from '../../domain/types';
 import { useLibrary } from '../../state/Library';
 import { contentInfo } from '../../cloud/remote';
 import { isRemoteBlob, remotePath } from '../../storage/blobs';
+import { tr } from '../../i18n';
 
 /** Speichert eine Lern-Datei: neu im Ordner anlegen oder Inhalt (und Namen) einer bestehenden ersetzen. */
 export function useStudySave(opts: {
@@ -31,13 +32,13 @@ export function useStudySave(opts: {
         if (opts.file.shareId && base.current) {
           const now = await contentInfo(opts.file.id).catch(() => null);
           if (now && now.blobPath !== base.current && opts.askOverwrite) {
-            const other = now.updatedBy === me?.id ? 'die Änderungen, die du auf einem anderen Gerät gespeichert hast' : `die Änderungen von ${userName(now.updatedBy)}`;
-            if (!confirm(`Damit ersetzt du ${other}. Fortfahren?`)) return false;
+            const other = now.updatedBy === me?.id ? tr('die Änderungen, die du auf einem anderen Gerät gespeichert hast') : tr('die Änderungen von {0}', userName(now.updatedBy));
+            if (!confirm(tr('Damit ersetzt du {0}. Fortfahren?', other))) return false;
           } else if (now && now.blobPath !== base.current) {
-            const who = now.updatedBy === me?.id ? 'Du hast' : `${userName(now.updatedBy)} hat`;
+            const who = now.updatedBy === me?.id ? tr('Du hast') : tr('{0} hat', userName(now.updatedBy));
             setErr(
-              `Nicht gespeichert: ${who} diese Datei inzwischen gespeichert. Damit nichts verloren geht, kannst du nicht darüber speichern. ` +
-                'Kopiere deine Änderungen, schließe den Editor und öffne die Datei neu.',
+              tr('Nicht gespeichert: {0} diese Datei inzwischen gespeichert. Damit nichts verloren geht, kannst du nicht darüber speichern. ', who) +
+                tr('Kopiere deine Änderungen, schließe den Editor und öffne die Datei neu.'),
             );
             return false;
           }
@@ -52,7 +53,7 @@ export function useStudySave(opts: {
       }
       return true;
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
+      setErr(e instanceof Error ? e.message : tr('Speichern fehlgeschlagen.'));
       return false;
     } finally {
       setBusy(false);

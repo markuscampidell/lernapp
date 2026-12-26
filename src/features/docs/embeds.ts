@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { chartJson, chartSvg, chartText, parseChart, PRINT, type Chart } from '../charts/chart';
 import { parseWheel, wheelJson, wheelPrintSvg, wheelSvg, wheelText, type Wheel } from '../wheel/wheel';
+import { tr } from '../../i18n';
 
 export type EmbedKind = 'chart' | 'wheel';
 export type EmbedData = { kind: 'chart'; data: Chart } | { kind: 'wheel'; data: Wheel };
 
 export const EMBED_KINDS: EmbedKind[] = ['chart', 'wheel'];
-export const EMBED_LABEL: Record<EmbedKind, string> = { chart: 'Diagramm', wheel: 'Glücksrad' };
+export const EMBED_LABEL: Record<EmbedKind, string> = { chart: tr('Diagramm'), wheel: tr('Glücksrad') };
 
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -43,7 +44,7 @@ export function renderEmbedsIn(root: HTMLElement, opts: { editable?: boolean; co
     if (!e || opts.skip?.includes(e.kind)) return;
     fig.innerHTML =
       embedSvg(e) +
-      (opts.copyButton ? `<button type="button" class="chart-copy" aria-label="${EMBED_LABEL[e.kind]} kopieren" title="Kopieren">${COPY_ICON} Kopieren</button>` : '');
+      (opts.copyButton ? `<button type="button" class="chart-copy" aria-label="${EMBED_LABEL[e.kind]}: ${tr('Kopieren')}" title="${tr('Kopieren')}">${COPY_ICON} ${tr('Kopieren')}</button>` : '');
     if (opts.editable) fig.contentEditable = 'false';
   });
 }
@@ -62,7 +63,7 @@ export async function svgToPng(svg: string, scale = 2): Promise<Blob> {
   const ctx = canvas.getContext('2d')!;
   ctx.scale(scale, scale);
   ctx.drawImage(img, 0, 0, w, h);
-  return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Bild konnte nicht erstellt werden.'))), 'image/png'));
+  return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error(tr('Bild konnte nicht erstellt werden.')))), 'image/png'));
 }
 
 const blobToDataUrl = (b: Blob) =>
